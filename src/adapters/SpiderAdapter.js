@@ -33,6 +33,8 @@ export class SpiderAdapter {
         this.#longObserver = null;
         this.#resourceObserver = null;
         this.#longTaskMissingLogged = false;
+        this.#resourceMissingLogged = false;
+        this.#observerMissingLogged = false;
         this.#longTasks = [];
         this.#resources = [];
         this.#onLongTask = (list) => this.#ingestLongTasks(list);
@@ -43,6 +45,8 @@ export class SpiderAdapter {
     #longObserver;
     #resourceObserver;
     #longTaskMissingLogged;
+    #resourceMissingLogged;
+    #observerMissingLogged;
     #longTasks;
     #resources;
     #onLongTask;
@@ -58,10 +62,7 @@ export class SpiderAdapter {
             label: 'SPIDER',
             snapshot: () => this.snapshot()
         });
-        this.core?.sendData('log', {
-            source: this.source,
-            message: 'SpiderAdapter attached. Watching long tasks and slow resources.'
-        });
+        this.#logAttached();
         return this;
     }
 
@@ -69,6 +70,11 @@ export class SpiderAdapter {
         if (!this.#attached) return this;
         this.#attached = false;
         this.#disable();
+        this.#longTasks = [];
+        this.#resources = [];
+        this.#longTaskMissingLogged = false;
+        this.#resourceMissingLogged = false;
+        this.#observerMissingLogged = false;
         this.core?.unregisterAdapter('spider');
         return this;
     }
@@ -106,13 +112,14 @@ export class SpiderAdapter {
     #enable() {
         if (!this.#attached) return;
         if (typeof PerformanceObserver !== 'function') {
-            this.#logLongTaskUnavailable();
+            this.#logObserverMissing();
             return;
         }
         const types = supportedEntryTypes();
         if (types.includes('longtask')) this.#watchLongTasks();
         else this.#logLongTaskUnavailable();
         if (types.includes('resource')) this.#watchResources();
+        else this.#logResourceUnavailable();
     }
 
     #disable() {
@@ -140,34 +147,36 @@ export class SpiderAdapter {
             this.#resourceObserver.observe({ entryTypes: ['resource'] });
         } catch {
             this.#resourceObserver = null;
+            this.#logResourceUnavailable();
         }
     }
 
     #ingestLongTasks(list) {
-        if (!this.#attached || !this.core) return;
+        if (!this.#attached || !this.core || !this.#longObserver) return;
         const entries = list?.getEntries?.() ?? [];
         for (let i = 0; i < entries.length; i++) {
             const entry = entries[i];
-            if (!entry || entry.duration <= this.longTaskThreshold) continue;
+            if (!entry || !Number.isFinite(entry.duration) || entry.duration <= this.longTaskThreshold) continue;
+            const duration = Math.round(entry.duration);
             remember(this.#longTasks, {
                 attribution: entry.attribution?.[0]?.containerType ?? 'unknown',
-                duration: Math.round(entry.duration)
+                duration
             });
             this.core.sendData('telemetry', {
                 source: this.source,
                 kind: 'longtask',
-                duration: entry.duration,
+                duration,
                 attribution: entry.attribution?.[0]?.containerType ?? 'unknown'
             });
         }
     }
 
     #ingestResources(list) {
-        if (!this.#attached || !this.core) return;
+        if (!this.#attached || !this.core || !this.#resourceObserver) return;
         const entries = list?.getEntries?.() ?? [];
         for (let i = 0; i < entries.length; i++) {
             const entry = entries[i];
-            if (!entry || entry.duration <= this.resourceThreshold) continue;
+            if (!entry || !Number.isFinite(entry.duration) || entry.duration <= this.resourceThreshold) continue;
             remember(this.#resources, {
                 name: String(entry.name || 'resource'),
                 duration: Math.round(entry.duration)
@@ -179,12 +188,41 @@ export class SpiderAdapter {
         }
     }
 
+    #logAttached() {
+        const long = Boolean(this.#longObserver);
+        const resource = Boolean(this.#resourceObserver);
+        let message = '';
+        if (long && resource) message = 'SpiderAdapter attached. Watching long tasks and slow resources.';
+        else if (long) message = 'SpiderAdapter attached. Watching long tasks.';
+        else if (resource) message = 'SpiderAdapter attached. Watching slow resources.';
+        if (!message) return;
+        this.core?.sendData('log', { source: this.source, message });
+    }
+
+    #logObserverMissing() {
+        if (this.#observerMissingLogged) return;
+        this.#observerMissingLogged = true;
+        this.core?.sendData('log', {
+            source: this.source,
+            message: 'PerformanceObserver assente: long task e risorse lente non sono osservati.'
+        });
+    }
+
     #logLongTaskUnavailable() {
         if (this.#longTaskMissingLogged) return;
         this.#longTaskMissingLogged = true;
         this.core?.sendData('log', {
             source: this.source,
             message: 'Long task detection non disponibile in questo browser'
+        });
+    }
+
+    #logResourceUnavailable() {
+        if (this.#resourceMissingLogged) return;
+        this.#resourceMissingLogged = true;
+        this.core?.sendData('log', {
+            source: this.source,
+            message: 'Rilevamento risorse lente non disponibile in questo browser'
         });
     }
 }

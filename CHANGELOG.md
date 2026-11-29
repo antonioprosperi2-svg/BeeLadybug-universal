@@ -6,13 +6,19 @@
 [![download](https://img.shields.io/npm/dm/bee-ladybug)](https://www.npmjs.com/package/bee-ladybug)
 [![](https://data.jsdelivr.com/v1/package/npm/bee-ladybug/badge)](https://www.jsdelivr.com/package/npm/bee-ladybug)
 ![licenza](https://img.shields.io/npm/l/bee-ladybug)
-[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.14)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.14)
+[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.15)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.15)
 [![size](https://img.shields.io/bundlephobia/minzip/bee-ladybug)](https://bundlephobia.com/package/bee-ladybug)
 [![Snyk](https://snyk.io/test/npm/bee-ladybug/badge.svg)](https://security.snyk.io/package/npm/bee-ladybug)
 
 <p align="center">
   <img src="https://beeenginejs.com/wp-content/uploads/2026/10/beeladybug-logo-animato-ezgif.com-effects.gif" alt="BeeEngine Logo" width="900" />
 </p>
+
+## 0.6.15
+
+- The Spider attach log names only the observers that actually started. A missing PerformanceObserver logs once that long tasks and slow resources are not observed, without the two specific unavailable lines and without a Watching line.
+- detach() clears the Spider history and the already-logged flags, so the next attach() starts empty and can log unavailability again. The SPIDER button only disconnects the observers and keeps the lists.
+- A non-finite duration is ignored. The long-task telemetry duration is rounded, matching the snapshot value.
 
 ## 0.6.14
 
