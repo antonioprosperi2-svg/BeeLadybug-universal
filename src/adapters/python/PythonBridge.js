@@ -30,7 +30,7 @@ export class PythonBridge {
         this.core = core;
         this.url = cfg.url;
         this.autoReconnect = cfg.autoReconnect;
-        this.reconnectMs = cfg.reconnectMs;
+        this.reconnectMs = reconnectDelay(cfg.reconnectMs);
         this.source = cfg.source;
         this.status = 'idle';
 
@@ -65,8 +65,14 @@ export class PythonBridge {
     connect(url) {
         if (url) this.url = url;
         this.#wanted = true;
-        this.#live = true;
         this.#retries = 0;
+        if (!this.#live) {
+            this.core?.sendData('log', {
+                source: this.source,
+                message: 'PYTHON is off: not connecting. Turn the button on.'
+            });
+            return this;
+        }
         this.#open();
         return this;
     }
@@ -74,13 +80,14 @@ export class PythonBridge {
     disconnect() {
         this.#wanted = false;
         this.#clearTimer();
-        if (this.#socket) {
+        const socket = this.#socket;
+        this.#socket = null;
+        if (socket) {
             try {
-                this.#socket.close();
+                socket.close();
             } catch {
                 /* already closing */
             }
-            this.#socket = null;
         }
         this.#setStatus('idle');
         this.core?.sendData('log', {
@@ -114,7 +121,7 @@ export class PythonBridge {
      * @param {unknown} raw
      */
     ingest(raw) {
-        if (!this.core) return this;
+        if (!this.#live || !this.core) return this;
         if (raw == null) return this;
 
         let data = raw;
@@ -172,9 +179,11 @@ export class PythonBridge {
         }
 
         this.#clearTimer();
-        if (this.#socket) {
+        const previous = this.#socket;
+        this.#socket = null;
+        if (previous) {
             try {
-                this.#socket.close();
+                previous.close();
             } catch {
                 /* ignore */
             }
@@ -240,7 +249,7 @@ export class PythonBridge {
     #scheduleReconnect() {
         if (!this.#wanted || !this.#live || !this.autoReconnect) return;
         this.#clearTimer();
-        this.#timer = setTimeout(() => this.#open(), this.reconnectMs);
+        this.#timer = setTimeout(() => this.#open(), reconnectDelay(this.reconnectMs));
     }
 
     #clearTimer() {
@@ -293,8 +302,19 @@ export class PythonBridge {
 
 function metricText(value) {
     if (value == null) return '';
-    if (typeof value === 'object') return JSON.stringify(value);
+    if (typeof value === 'object') {
+        try {
+            return JSON.stringify(value);
+        } catch {
+            return '';
+        }
+    }
     return String(value);
+}
+
+function reconnectDelay(value) {
+    const n = Number(value);
+    return Number.isFinite(n) && n > 0 ? n : 1500;
 }
 
 function unpackPayload(data, source) {

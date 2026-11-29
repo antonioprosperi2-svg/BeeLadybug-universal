@@ -44,3 +44,143 @@ test('snapshot registra le metriche più recenti senza aprire il socket', () => 
     assert.equal(bridge.snapshot().items[0].value, '0.2 avg');
     bee.destroy();
 });
+
+function installFakeSocket() {
+    const created = [];
+    const previous = globalThis.WebSocket;
+    class FakeSocket {
+        constructor(url) {
+            this.url = url;
+            this.listeners = {};
+            created.push(this);
+        }
+
+        addEventListener(type, fn) {
+            (this.listeners[type] ||= []).push(fn);
+        }
+
+        close() {
+            const list = this.listeners.close || [];
+            for (let i = 0; i < list.length; i++) list[i]();
+        }
+    }
+    globalThis.WebSocket = FakeSocket;
+    return {
+        created,
+        restore() {
+            if (previous === undefined) delete globalThis.WebSocket;
+            else globalThis.WebSocket = previous;
+        }
+    };
+}
+
+test('pulsante spento: connect non apre e, riacceso, apre se era richiesto', () => {
+    const sockets = installFakeSocket();
+    const bee = makeCore();
+    const bridge = new PythonBridge(bee);
+    try {
+        bee.setAdapterEnabled('python', false);
+        const before = bee.getLogs().length;
+        bridge.connect('ws://example.test/py');
+        assert.equal(sockets.created.length, 0);
+        const logs = bee.getLogs().slice(before);
+        assert.equal(logs.length, 1);
+        assert.equal(logs[0].payload.message, 'PYTHON is off: not connecting. Turn the button on.');
+
+        bee.setAdapterEnabled('python', true);
+        assert.equal(sockets.created.length, 1);
+        assert.equal(sockets.created[0].url, 'ws://example.test/py');
+        bridge.disconnect();
+    } finally {
+        sockets.restore();
+        bee.destroy();
+    }
+});
+
+test('pulsante spento: ingest non aggiunge metriche né log', () => {
+    const bee = makeCore();
+    const bridge = new PythonBridge(bee);
+    bridge.ingest({ type: 'metric', payload: { name: 'loss', value: 0.5 } });
+    const packets = bee.getHud()['py.packets'].value;
+    const logs = bee.getLogs().length;
+    const samples = bee.getHistory('loss').values.length;
+
+    bee.setAdapterEnabled('python', false);
+    bridge.ingest({ type: 'metric', payload: { name: 'loss', value: 9 } });
+    bridge.ingest({ type: 'log', message: 'hidden' });
+
+    assert.equal(bee.getHud()['py.packets'].value, packets);
+    assert.equal(bee.getLogs().length, logs);
+    assert.equal(bee.getHistory('loss').values.length, samples);
+    assert.equal(bridge.snapshot().items.length, 1);
+    assert.equal(bridge.snapshot().items[0].value, '0.5');
+    bee.destroy();
+});
+
+test('disconnect con close sincrona non manda socket closed e non riapre', () => {
+    const sockets = installFakeSocket();
+    const timeouts = [];
+    const previousTimeout = globalThis.setTimeout;
+    globalThis.setTimeout = (fn, ms, ...args) => {
+        timeouts.push(ms);
+        return previousTimeout(fn, ms, ...args);
+    };
+    const bee = makeCore();
+    const bridge = new PythonBridge(bee);
+    try {
+        bridge.connect('ws://example.test/py');
+        bridge.connect('ws://example.test/again');
+        assert.equal(sockets.created.length, 2);
+        assert.equal(timeouts.length, 0);
+        assert.equal(bee.getLogs().some((packet) => String(packet.payload?.message).includes('socket closed')), false);
+
+        timeouts.length = 0;
+        bridge.disconnect();
+        assert.equal(timeouts.length, 0);
+        assert.equal(sockets.created.length, 2);
+        assert.equal(bee.getLogs().some((packet) => String(packet.payload?.message).includes('socket closed')), false);
+
+        bridge.ingest({ type: 'metric', payload: { name: 'loss', value: 0.3 } });
+        assert.equal(bridge.snapshot().items[0].value, '0.3');
+    } finally {
+        globalThis.setTimeout = previousTimeout;
+        sockets.restore();
+        bee.destroy();
+    }
+});
+
+test('reconnectMs 0 usa 1500 anche se viene azzerato dopo', () => {
+    const sockets = installFakeSocket();
+    const timeouts = [];
+    const previousTimeout = globalThis.setTimeout;
+    globalThis.setTimeout = (fn, ms, ...args) => {
+        timeouts.push(ms);
+        return previousTimeout(fn, ms, ...args);
+    };
+    const bee = makeCore();
+    const bridge = new PythonBridge(bee, { reconnectMs: 0 });
+    try {
+        assert.equal(bridge.reconnectMs, 1500);
+        bridge.connect('ws://example.test/py');
+        bridge.reconnectMs = 0;
+        const closed = sockets.created[0];
+        for (let i = 0; i < closed.listeners.close.length; i++) closed.listeners.close[i]();
+        assert.deepEqual(timeouts, [1500]);
+        bridge.disconnect();
+    } finally {
+        globalThis.setTimeout = previousTimeout;
+        sockets.restore();
+        bee.destroy();
+    }
+});
+
+test('una metrica circolare non fa lanciare snapshot', () => {
+    const bee = makeCore();
+    const bridge = new PythonBridge(bee);
+    const value = { name: 'loop' };
+    value.self = value;
+    bridge.ingest({ type: 'metric', payload: { name: 'loss', value } });
+    assert.doesNotThrow(() => bridge.snapshot());
+    assert.equal(bridge.snapshot().items[0].value, '');
+    bee.destroy();
+});

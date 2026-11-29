@@ -9,7 +9,7 @@
 [![download](https://img.shields.io/npm/dm/bee-ladybug)](https://www.npmjs.com/package/bee-ladybug)
 [![](https://data.jsdelivr.com/v1/package/npm/bee-ladybug/badge)](https://www.jsdelivr.com/package/npm/bee-ladybug)
 ![licenza](https://img.shields.io/npm/l/bee-ladybug)
-[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.15)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.15)
+[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.16)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.16)
 [![size](https://img.shields.io/bundlephobia/minzip/bee-ladybug)](https://bundlephobia.com/package/bee-ladybug)
 [![Snyk](https://snyk.io/test/npm/bee-ladybug/badge.svg)](https://security.snyk.io/package/npm/bee-ladybug)
 
@@ -28,7 +28,7 @@ dark console.
 
 > Il Core non sa cosa sta monitorando. Riceve solo dati grezzi.
 
-Versione attuale: **0.6.15** (`package.json` e `BEE_LADYBUG_VERSION`).
+Versione attuale: **0.6.16** (`package.json` e `BEE_LADYBUG_VERSION`).
 
 ## Perché questa struttura
 
@@ -370,7 +370,7 @@ npm login
 npm publish --access public
 ```
 
-Versione runtime e pacchetto: **0.6.15** (`BEE_LADYBUG_VERSION` e `package.json` devono restare uguali).
+Versione runtime e pacchetto: **0.6.16** (`BEE_LADYBUG_VERSION` e `package.json` devono restare uguali).
 
 ## Assistente AI (gancio, nessun vendor)
 
@@ -444,7 +444,7 @@ bee.destroy();
 
 ## Roadmap
 
-1. **0.6.15** — Core, adapter Canvas, DOM, CSS, Ant e Spider, PythonBridge, registro dei toggle, gancio AI multi-provider, export HTML/JSON/CSV, CSS hunt, pannello ridimensionabile con WIDE/COMPACT, trascinabile dall'header e riducibile a una pillola con la coccinella e gli FPS. L'overlay canvas resta trasparente anche se la pagina colora tutti i `canvas`. L'HUD ha lo sfondo opaco su ogni sezione. Le segnalazioni CSS ripetute stanno su una riga, e `error` resta solo per ciò che si vede. Il file HTML di F8 filtra le gravità e raggruppa le regole `!important`. L'estensione, su una pagina con canvas, avvia solo CanvasAdapter e legge le entità da `window.__BEE_ENTITIES__`. Il popup si chiude dopo l'iniezione. The attach log names only the observers that actually started. detach() clears the Spider history, while the SPIDER button keeps it. A non-finite duration is ignored, and the long-task telemetry duration is rounded. È la versione in `package.json` e in `BEE_LADYBUG_VERSION`.
+1. **0.6.16** — Core, adapter Canvas, DOM, CSS, Ant e Spider, PythonBridge, registro dei toggle, gancio AI multi-provider, export HTML/JSON/CSV, CSS hunt, pannello ridimensionabile con WIDE/COMPACT, trascinabile dall'header e riducibile a una pillola con la coccinella e gli FPS. L'overlay canvas resta trasparente anche se la pagina colora tutti i `canvas`. L'HUD ha lo sfondo opaco su ogni sezione. Le segnalazioni CSS ripetute stanno su una riga, e `error` resta solo per ciò che si vede. Il file HTML di F8 filtra le gravità e raggruppa le regole `!important`. L'estensione, su una pagina con canvas, avvia solo CanvasAdapter e legge le entità da `window.__BEE_ENTITIES__`. Il popup si chiude dopo l'iniezione. The PYTHON button stops the socket and ingest. connect() with the button off does not open. An intentional close does not look like a drop. An invalid reconnectMs falls back to 1500, and snapshot() does not throw on a circular value. È la versione in `package.json` e in `BEE_LADYBUG_VERSION`.
 
 ## Chrome extension
 
