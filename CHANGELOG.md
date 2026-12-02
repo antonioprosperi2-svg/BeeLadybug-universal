@@ -6,13 +6,18 @@
 [![download](https://img.shields.io/npm/dm/bee-ladybug)](https://www.npmjs.com/package/bee-ladybug)
 [![](https://data.jsdelivr.com/v1/package/npm/bee-ladybug/badge)](https://www.jsdelivr.com/package/npm/bee-ladybug)
 ![licenza](https://img.shields.io/npm/l/bee-ladybug)
-[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.17)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.17)
+[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.18)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.18)
 [![size](https://img.shields.io/bundlephobia/minzip/bee-ladybug)](https://bundlephobia.com/package/bee-ladybug)
 [![Snyk](https://snyk.io/test/npm/bee-ladybug/badge.svg)](https://security.snyk.io/package/npm/bee-ladybug)
 
 <p align="center">
   <img src="https://beeenginejs.com/wp-content/uploads/2026/10/beeladybug-logo-animato-ezgif.com-effects.gif" alt="BeeEngine Logo" width="900" />
 </p>
+
+## 0.6.18
+
+- README reorganized: 30-second quick try, screenshots, technical sections, browser extension, and project structure. No code changes.
+- Release steps (npm login, npm publish, version rule) moved to CONTRIBUTING.md.
 
 ## 0.6.17
 
