@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, before, test } from 'node:test';
-import { BeeLadybugCore, BEE_LADYBUG_VERSION, CORE_DEFAULTS } from '../src/index.js';
+import { BeeLadybugCore, BEE_LADYBUG_VERSION, CORE_DEFAULTS, formatSimTime } from '../src/index.js';
 
 function delay(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -38,9 +38,9 @@ test('F8 export dal core restituisce JSON in headless', () => {
     assert.equal(CORE_DEFAULTS.exportKey, 'F8');
     const bee = makeCore();
     assert.equal(bee.exportKey, 'F8');
-    assert.equal(bee.version, '0.6.18');
+    assert.equal(bee.version, '0.6.19');
     const report = bee.exportReport('json');
-    assert.equal(report.version, '0.6.18');
+    assert.equal(report.version, '0.6.19');
     assert.equal(typeof bee.exportReport('html'), 'string');
     bee.destroy();
 });
@@ -183,5 +183,240 @@ test('setAssistant attiva senza cancellare gli altri provider', async () => {
     assert.equal(bee.hasAssistant, false);
     assert.deepEqual(bee.getAssistants(), []);
 
+    bee.destroy();
+});
+
+test('clock headless senza requestAnimationFrame: avanza, freeze lo blocca, destroy lo ferma', async () => {
+    const savedRaf = globalThis.requestAnimationFrame;
+    const savedCancel = globalThis.cancelAnimationFrame;
+    delete globalThis.requestAnimationFrame;
+    delete globalThis.cancelAnimationFrame;
+    let bee;
+    try {
+        bee = new BeeLadybugCore({ ui: false, mount: false, autoAttach: false, autoStart: true });
+        await delay(80);
+        assert.ok(bee.simTime > 0);
+        assert.ok(bee.frameCount > 0);
+
+        bee.freeze();
+        const frame = bee.frameCount;
+        const sim = bee.simTime;
+        await delay(60);
+        assert.equal(bee.frameCount, frame);
+        assert.equal(bee.simTime, sim);
+
+        bee.unfreeze();
+        bee.destroy();
+        const stopped = bee.frameCount;
+        await delay(60);
+        assert.equal(bee.frameCount, stopped);
+    } finally {
+        bee?.destroy();
+        globalThis.requestAnimationFrame = savedRaf;
+        globalThis.cancelAnimationFrame = savedCancel;
+    }
+});
+
+function seedChannels(bee) {
+    bee.sendData('log', { message: 'keep?', source: 'test' });
+    bee.sendData('metric', { name: 'probe', value: 3, source: 'test' });
+    bee.sendData('state', { key: 'mode', value: 'x', source: 'test' });
+}
+
+test('clear con stringa o channel cancella solo quel canale', () => {
+    const bee = makeCore();
+
+    seedChannels(bee);
+    const packet = bee.sendData('clear', 'logs');
+    assert.equal(packet.type, 'sys');
+    assert.equal(packet.payload.op, 'clear');
+    assert.equal(packet.payload.channel, 'logs');
+    assert.equal(bee.getLogs().length, 0);
+    assert.equal(bee.getHistory('probe').values.length, 1);
+    assert.ok(bee.getHud().mode);
+
+    seedChannels(bee);
+    bee.sendData('clear', 'history');
+    assert.equal(bee.getHistory('probe').values.length, 0);
+    assert.ok(bee.getLogs().length > 0);
+    assert.ok(bee.getHud().mode);
+
+    seedChannels(bee);
+    bee.sendData('clear', { channel: 'hud' });
+    assert.deepEqual(bee.getHud(), {});
+    assert.ok(bee.getLogs().length > 0);
+    assert.equal(bee.getHistory('probe').values.length, 1);
+
+    seedChannels(bee);
+    bee.sendData('clear', 'nope');
+    assert.ok(bee.getLogs().length > 0);
+    assert.equal(bee.getHistory('probe').values.length, 2);
+    assert.ok(bee.getHud().mode);
+
+    const all = bee.sendData('clear', { op: 'hijack' });
+    assert.equal(all.payload.op, 'clear');
+    assert.equal(bee.getLogs().length, 0);
+    assert.equal(bee.getHistory('probe').values.length, 0);
+    assert.deepEqual(bee.getHud(), {});
+
+    seedChannels(bee);
+    bee.sendData('clear');
+    assert.equal(bee.getLogs().length, 0);
+    assert.equal(bee.getHistory('probe').values.length, 0);
+    assert.deepEqual(bee.getHud(), {});
+
+    bee.destroy();
+});
+
+test('metric accetta solo numeri finiti e stringhe numeriche', () => {
+    const bee = makeCore();
+    for (const value of [null, '', '  ', [], true, false, 'abc', {}]) {
+        bee.sendData('metric', { name: 'm', value, source: 'test' });
+    }
+    assert.equal(bee.getHistory('m').values.length, 0);
+
+    bee.sendData('metric', { name: 'm', value: 5, source: 'test' });
+    bee.sendData('metric', { name: 'm', value: '5', source: 'test' });
+    assert.deepEqual(bee.getHistory('m').values, [5, 5]);
+
+    const payload = { label: 'p', x: null, y: null, source: 'test' };
+    bee.sendData('coord', payload);
+    assert.notEqual(bee.getHud().p.value, '0, 0');
+    assert.deepEqual(bee.getHud().p.value, payload);
+
+    bee.destroy();
+});
+
+test('opzioni undefined o invalide tornano ai default', () => {
+    const headless = { ui: false, mount: false, autoAttach: false, autoStart: false };
+    for (const bad of [undefined, NaN, 0, 'abc', -3, 2.5]) {
+        const bee = new BeeLadybugCore({ ...headless, maxLogs: bad, historySize: bad });
+        assert.equal(bee.maxLogs, 250);
+        assert.equal(bee.historySize, 120);
+        bee.destroy();
+    }
+    for (const bad of [undefined, NaN, 0, -1, 'abc', Infinity]) {
+        const bee = new BeeLadybugCore({ ...headless, slowScale: bad });
+        assert.equal(bee.slowScale, 0.25);
+        bee.destroy();
+    }
+    for (const bad of [undefined, '', '   ', 42, null]) {
+        const bee = new BeeLadybugCore({ ...headless, toggleKey: bad, exportKey: bad });
+        assert.equal(bee.toggleKey, 'F2');
+        assert.equal(bee.exportKey, 'F8');
+        bee.destroy();
+    }
+    const bee = new BeeLadybugCore({
+        ui: false, mount: false, autoAttach: false, autoStart: false,
+        maxLogs: 10, historySize: 5, slowScale: 0.5,
+        toggleKey: 'F9', slowKey: 'KeyS', freezeKey: 'KeyF', exportKey: 'KeyE'
+    });
+    assert.equal(bee.maxLogs, 10);
+    assert.equal(bee.historySize, 5);
+    assert.equal(bee.slowScale, 0.5);
+    assert.equal(bee.toggleKey, 'F9');
+    assert.equal(bee.slowKey, 'KeyS');
+    assert.equal(bee.freezeKey, 'KeyF');
+    assert.equal(bee.exportKey, 'KeyE');
+    bee.destroy();
+});
+
+test('destroy spegne solo gli adapter attivi e non lancia', () => {
+    const bee = makeCore();
+    const calls = { on: 0, off: 0, boom: 0 };
+    bee.registerAdapter('on', { enable() {}, disable() { calls.on++; } });
+    bee.registerAdapter('off', { enabled: false, enable() {}, disable() { calls.off++; } });
+    bee.registerAdapter('boom', {
+        enable() {},
+        disable() {
+            calls.boom++;
+            throw new Error('nope');
+        }
+    });
+    const warn = console.warn;
+    console.warn = () => {};
+    try {
+        assert.doesNotThrow(() => bee.destroy());
+    } finally {
+        console.warn = warn;
+    }
+    assert.deepEqual(calls, { on: 1, off: 0, boom: 1 });
+    assert.deepEqual(bee.getAdapters(), []);
+});
+
+test('il payload riusato non cambia le righe già nei log', () => {
+    const bee = makeCore();
+    const payload = { message: 'first', source: 'test' };
+    bee.sendData('log', payload);
+    payload.message = 'second';
+    bee.sendData('log', payload);
+    const texts = bee.getLogs().filter((p) => p.source === 'test').map((p) => p.payload.message);
+    assert.deepEqual(texts, ['first', 'second']);
+    bee.destroy();
+});
+
+test('formatSimTime arrotonda ai decimi prima di dividere', () => {
+    assert.equal(formatSimTime(0), '00:00.0');
+    assert.equal(formatSimTime(59940), '00:59.9');
+    assert.equal(formatSimTime(59960), '01:00.0');
+    assert.equal(formatSimTime(119960), '02:00.0');
+    assert.equal(formatSimTime(342300), '05:42.3');
+});
+
+test('registerAdapter con hooks null produce il warn', () => {
+    const bee = makeCore();
+    assert.doesNotThrow(() => bee.registerAdapter('x', null));
+    const last = bee.getLogs().at(-1);
+    assert.equal(last.type, 'warn');
+    assert.match(String(last.payload.message), /registerAdapter/);
+    assert.deepEqual(bee.getAdapters(), []);
+    bee.destroy();
+});
+
+test('enable o disable che lanciano: stato invariato e riga error', () => {
+    const bee = makeCore();
+    bee.registerAdapter('bad', {
+        enabled: false,
+        enable() { throw new Error('no observer'); },
+        disable() { throw new Error('stuck'); }
+    });
+    const warn = console.warn;
+    console.warn = () => {};
+    try {
+        bee.setAdapterEnabled('bad', true);
+        assert.equal(bee.getAdapters()[0].enabled, false);
+        let last = bee.getLogs().at(-1);
+        assert.equal(last.type, 'error');
+        assert.equal(last.source, 'core');
+        assert.equal(last.payload.message, 'adapter bad: enable failed (no observer)');
+
+        bee.registerAdapter('bad2', { enable() {}, disable() { throw new Error('stuck'); } });
+        bee.setAdapterEnabled('bad2', false);
+        assert.equal(bee.getAdapters()[1].enabled, true);
+        last = bee.getLogs().at(-1);
+        assert.equal(last.payload.message, 'adapter bad2: disable failed (stuck)');
+        bee.unregisterAdapter('bad2');
+    } finally {
+        console.warn = warn;
+    }
+    bee.destroy();
+});
+
+test('una UI che lancia in onPacket non rompe sendData', () => {
+    const bee = makeCore();
+    bee.ui = /** @type {any} */ ({
+        onPacket() { throw new Error('ui down'); },
+        destroy() {}
+    });
+    const warn = console.warn;
+    console.warn = () => {};
+    let packet;
+    try {
+        packet = bee.sendData('log', { message: 'still here', source: 'test' });
+    } finally {
+        console.warn = warn;
+    }
+    assert.equal(packet.type, 'log');
+    assert.equal(bee.getLogs().at(-1).payload.message, 'still here');
     bee.destroy();
 });

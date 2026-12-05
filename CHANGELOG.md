@@ -6,13 +6,25 @@
 [![download](https://img.shields.io/npm/dm/bee-ladybug)](https://www.npmjs.com/package/bee-ladybug)
 [![](https://data.jsdelivr.com/v1/package/npm/bee-ladybug/badge)](https://www.jsdelivr.com/package/npm/bee-ladybug)
 ![licenza](https://img.shields.io/npm/l/bee-ladybug)
-[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.18)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.18)
+[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.19)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.19)
 [![size](https://img.shields.io/bundlephobia/minzip/bee-ladybug)](https://bundlephobia.com/package/bee-ladybug)
 [![Snyk](https://snyk.io/test/npm/bee-ladybug/badge.svg)](https://security.snyk.io/package/npm/bee-ladybug)
 
 <p align="center">
   <img src="https://beeenginejs.com/wp-content/uploads/2026/10/beeladybug-logo-animato-ezgif.com-effects.gif" alt="BeeEngine Logo" width="900" />
 </p>
+
+## 0.6.19
+
+- The sim clock runs in Node: without requestAnimationFrame the core ticks on an unref'd ~16 ms timer, and stop() cancels either.
+- sendData('clear', 'logs') clears only that channel. The sys packet always keeps op 'clear'.
+- Metrics, fps, coords and telemetry accept only finite numbers and non-empty numeric strings. null, booleans, arrays and empty strings no longer become 0 or 1.
+- Undefined or invalid options (maxLogs, historySize, slowScale, keys) fall back to the defaults.
+- destroy() disables every active adapter before dropping it.
+- Plain-object payloads are copied, so reusing one object does not rewrite older log rows.
+- formatSimTime rounds to tenths first: 59960 ms is "01:00.0", not "00:60.0".
+- The overlay's own sim-time label uses the same rounding, so the panel no longer shows "00:60.0".
+- registerAdapter(name, null) warns instead of throwing. A failing enable or disable also logs an error row. An overlay that throws in onPacket no longer breaks sendData. Hotkeys check the real target inside shadow DOM.
 
 ## 0.6.18
 

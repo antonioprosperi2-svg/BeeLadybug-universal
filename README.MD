@@ -9,7 +9,7 @@
 [![download](https://img.shields.io/npm/dm/bee-ladybug)](https://www.npmjs.com/package/bee-ladybug)
 [![](https://data.jsdelivr.com/v1/package/npm/bee-ladybug/badge)](https://www.jsdelivr.com/package/npm/bee-ladybug)
 ![licenza](https://img.shields.io/npm/l/bee-ladybug)
-[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.17)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.17)
+[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.19)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.19)
 [![size](https://img.shields.io/bundlephobia/minzip/bee-ladybug)](https://bundlephobia.com/package/bee-ladybug)
 [![Snyk](https://snyk.io/test/npm/bee-ladybug/badge.svg)](https://security.snyk.io/package/npm/bee-ladybug)
 
@@ -473,7 +473,7 @@ Le entità non sono le variabili locali del gioco: il gioco le assegna a `window
 
 Le icone in `extension/icons/` sono segnaposto. Rigenerale con `node scripts/generate-extension-icons.js`, oppure sostituisci `icon16.png`, `icon48.png` e `icon128.png`.
 
-## Novità in 0.6.18
+## Novità in 0.6.19
 
 - Core, adapter Canvas, DOM, CSS, Ant e Spider, PythonBridge, registro dei toggle, gancio AI multi-provider.
 - Export HTML/JSON/CSV e CSS hunt.
@@ -490,6 +490,14 @@ Le icone in `extension/icons/` sono segnaposto. Rigenerale con `node scripts/gen
 - Un `reconnectMs` non valido torna a 1500, e `snapshot()` non lancia su un valore circolare.
 - L'HUD è costruito con nodi DOM e `textContent`, senza assegnare stringhe HTML.
 - Il README è riordinato: prova rapida, screenshot, sezioni tecniche, estensione e struttura del progetto.
+- Il clock fittizio gira anche in Node, senza `requestAnimationFrame`.
+- `sendData('clear', 'logs')` cancella solo quel canale.
+- Metriche, FPS e coordinate accettano solo numeri finiti o stringhe numeriche: `null`, booleani, array e stringhe vuote non diventano 0 o 1.
+- Opzioni `undefined` o non valide tornano ai default.
+- `destroy()` spegne gli adapter attivi.
+- Un payload riusato non riscrive le righe già nei log.
+- `formatSimTime(59960)` dà `01:00.0`.
+- Un adapter che fallisce a `enable()` o `disable()` lascia una riga error, e una UI che lancia non rompe `sendData`.
 
 Storico completo, dalla versione più recente alla più vecchia: [CHANGELOG.md](https://github.com/antonioprosperi2-svg/BeeLadybug-universal/blob/main/CHANGELOG.md).
 

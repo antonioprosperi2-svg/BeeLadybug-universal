@@ -10,7 +10,7 @@ import { UIOverlay } from './UIOverlay.js';
 import { buildAssistantSnapshot, normalizeAssistant } from './AiAssistant.js';
 import { exportReport as writeReport } from './ReportExporter.js';
 
-export const BEE_LADYBUG_VERSION = '0.6.18';
+export const BEE_LADYBUG_VERSION = '0.6.19';
 
 export const CORE_DEFAULTS = Object.freeze({
     toggleKey: 'F2',
@@ -58,15 +58,16 @@ export class BeeLadybugCore {
      * @param {Partial<typeof CORE_DEFAULTS> & { overlay?: object }} [options]
      */
     constructor(options = {}) {
-        const cfg = { ...CORE_DEFAULTS, ...options };
+        const given = definedOnly(options);
+        const cfg = { ...CORE_DEFAULTS, ...given };
         this.version = BEE_LADYBUG_VERSION;
-        this.toggleKey = cfg.toggleKey;
-        this.slowKey = cfg.slowKey;
-        this.freezeKey = cfg.freezeKey;
-        this.exportKey = cfg.exportKey;
-        this.slowScale = cfg.slowScale;
-        this.maxLogs = cfg.maxLogs;
-        this.historySize = cfg.historySize;
+        this.toggleKey = keyOption(cfg.toggleKey, CORE_DEFAULTS.toggleKey);
+        this.slowKey = keyOption(cfg.slowKey, CORE_DEFAULTS.slowKey);
+        this.freezeKey = keyOption(cfg.freezeKey, CORE_DEFAULTS.freezeKey);
+        this.exportKey = keyOption(cfg.exportKey, CORE_DEFAULTS.exportKey);
+        this.slowScale = positiveNumber(cfg.slowScale, CORE_DEFAULTS.slowScale);
+        this.maxLogs = positiveInt(cfg.maxLogs, CORE_DEFAULTS.maxLogs);
+        this.historySize = positiveInt(cfg.historySize, CORE_DEFAULTS.historySize);
 
         this.visible = true;
         this.frozen = false;
@@ -93,6 +94,7 @@ export class BeeLadybugCore {
         this.#seq = 0;
         this.#lastRaf = 0;
         this.#rafId = 0;
+        this.#timerKind = null;
         this.#bound = false;
         this.#onKeyDown = (event) => this.#handleKey(event);
         this.#onTick = (now) => this.#tick(now);
@@ -106,7 +108,7 @@ export class BeeLadybugCore {
 
         this.ui = null;
         if (cfg.ui !== false && typeof document !== 'undefined') {
-            this.ui = new UIOverlay(this, options.overlay);
+            this.ui = new UIOverlay(this, given.overlay);
         }
 
         if (cfg.autoAttach) this.attach();
@@ -128,6 +130,8 @@ export class BeeLadybugCore {
     #seq;
     #lastRaf;
     #rafId;
+    /** @type {'raf' | 'timeout' | null} */
+    #timerKind;
     #bound;
     #onKeyDown;
     #onTick;
@@ -156,8 +160,11 @@ export class BeeLadybugCore {
         if (typeof type !== 'string' || !type) return null;
 
         if (type === 'clear') {
-            this.#clear(payload && typeof payload === 'object' ? payload : {});
-            return this.#emit(this.#makePacket('sys', { op: 'clear', ...(asObject(payload)) }));
+            const body = typeof payload === 'string' && payload.trim()
+                ? { channel: payload }
+                : payload && typeof payload === 'object' ? payload : {};
+            this.#clear(body);
+            return this.#emit(this.#makePacket('sys', { ...asObject(body), op: 'clear' }));
         }
 
         const packet = this.#makePacket(type, payload);
@@ -301,6 +308,7 @@ export class BeeLadybugCore {
      * @param {{ enable: () => void, disable: () => void, label?: string, hotkey?: string, enabled?: boolean, snapshot?: () => { name?: string, items?: object[] } | null }} hooks
      */
     registerAdapter(name, hooks = {}) {
+        if (!hooks || typeof hooks !== 'object') hooks = {};
         const key = String(name || '').trim();
         if (!key || typeof hooks.enable !== 'function' || typeof hooks.disable !== 'function') {
             this.sendData('warn', {
@@ -422,6 +430,10 @@ export class BeeLadybugCore {
             entry.enabled = next;
         } catch (err) {
             console.warn('[BeeLadybug] adapter toggle error', err);
+            this.sendData('error', {
+                source: 'core',
+                message: `adapter ${entry.name}: ${next ? 'enable' : 'disable'} failed (${err instanceof Error ? err.message : String(err)})`
+            });
         }
         this.sendData('sys', {
             op: 'adapter',
@@ -463,19 +475,37 @@ export class BeeLadybugCore {
         if (this.#started) return this;
         this.#started = true;
         this.#lastRaf = 0;
-        if (typeof requestAnimationFrame === 'function') {
-            this.#rafId = requestAnimationFrame(this.#onTick);
-        }
+        this.#schedule();
         return this;
     }
 
     stop() {
         this.#started = false;
-        if (this.#rafId && typeof cancelAnimationFrame === 'function') {
-            cancelAnimationFrame(this.#rafId);
+        if (this.#rafId) {
+            if (this.#timerKind === 'raf') {
+                if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.#rafId);
+            } else {
+                clearTimeout(this.#rafId);
+            }
         }
         this.#rafId = 0;
+        this.#timerKind = null;
         return this;
+    }
+
+    /** requestAnimationFrame in browsers; an unref'd ~16ms timer where it is missing (Node). */
+    #schedule() {
+        if (typeof requestAnimationFrame === 'function') {
+            this.#timerKind = 'raf';
+            this.#rafId = requestAnimationFrame(this.#onTick);
+            return;
+        }
+        this.#timerKind = 'timeout';
+        const timer = setTimeout(() => {
+            this.#onTick(globalThis.performance?.now?.() ?? Date.now());
+        }, 16);
+        timer?.unref?.();
+        this.#rafId = timer;
     }
 
     attach() {
@@ -495,6 +525,15 @@ export class BeeLadybugCore {
     destroy() {
         this.stop();
         this.detach();
+        for (const entry of [...this.#adapters.values()]) {
+            if (!entry.enabled) continue;
+            try {
+                entry.disable();
+            } catch (err) {
+                console.warn('[BeeLadybug] adapter disable error on destroy', err);
+            }
+            entry.enabled = false;
+        }
         this.#listeners.clear();
         this.#logs.length = 0;
         this.#history.clear();
@@ -674,7 +713,11 @@ export class BeeLadybugCore {
                 console.warn('[BeeLadybug] subscriber error', err);
             }
         }
-        this.ui?.onPacket(packet);
+        try {
+            this.ui?.onPacket(packet);
+        } catch (err) {
+            console.warn('[BeeLadybug] overlay error', err);
+        }
         return packet;
     }
 
@@ -756,7 +799,7 @@ export class BeeLadybugCore {
 
     #tick(now) {
         if (!this.#started) return;
-        this.#rafId = requestAnimationFrame(this.#onTick);
+        this.#schedule();
 
         const dt = this.#lastRaf ? now - this.#lastRaf : 16.67;
         this.#lastRaf = now;
@@ -807,7 +850,7 @@ export class BeeLadybugCore {
             return;
         }
 
-        if (isTypingTarget(event.target)) return;
+        if (isTypingTarget(event.composedPath?.()[0] ?? event.target)) return;
 
         for (const entry of this.#adapters.values()) {
             if (!entry.hotkey || code !== entry.hotkey) continue;
@@ -828,12 +871,37 @@ function isTypingTarget(target) {
 function asObject(payload) {
     if (payload == null) return {};
     if (typeof payload !== 'object') return { value: payload, message: String(payload) };
+    const proto = Object.getPrototypeOf(payload);
+    if (proto === Object.prototype || proto === null) return { ...payload };
     return payload;
 }
 
 function numeric(value) {
+    if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+    if (typeof value !== 'string' || !value.trim()) return null;
     const n = Number(value);
     return Number.isFinite(n) ? n : null;
+}
+
+function definedOnly(options) {
+    const out = {};
+    if (!options || typeof options !== 'object') return out;
+    for (const [key, value] of Object.entries(options)) {
+        if (value !== undefined) out[key] = value;
+    }
+    return out;
+}
+
+function positiveInt(value, fallback) {
+    return Number.isInteger(value) && value >= 1 ? value : fallback;
+}
+
+function positiveNumber(value, fallback) {
+    return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+function keyOption(value, fallback) {
+    return typeof value === 'string' && value.trim() ? value : fallback;
 }
 
 function inferLevel(type, payload) {
@@ -853,9 +921,9 @@ function formatNum(n) {
 }
 
 export function formatSimTime(ms) {
-    const total = Math.max(0, ms) / 1000;
-    const m = Math.floor(total / 60);
-    const s = total - m * 60;
+    const tenths = Math.round(Math.max(0, ms) / 100);
+    const m = Math.floor(tenths / 600);
+    const s = (tenths % 600) / 10;
     return `${String(m).padStart(2, '0')}:${s.toFixed(1).padStart(4, '0')}`;
 }
 
