@@ -1,5 +1,5 @@
 
-
+🇬🇧 [Read in English](README.MD)
 
 # BeeLadybug
 [![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install-blue?logo=googlechrome)](https://chrome.google.com/webstore/detail/hoeblomajmbdbgkklcggiiolhigfkpak)
@@ -9,7 +9,7 @@
 [![download](https://img.shields.io/npm/dm/bee-ladybug)](https://www.npmjs.com/package/bee-ladybug)
 [![](https://data.jsdelivr.com/v1/package/npm/bee-ladybug/badge)](https://www.jsdelivr.com/package/npm/bee-ladybug)
 ![licenza](https://img.shields.io/npm/l/bee-ladybug)
-[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.19)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.19)
+[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.20)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.20)
 [![size](https://img.shields.io/bundlephobia/minzip/bee-ladybug)](https://bundlephobia.com/package/bee-ladybug)
 [![Snyk](https://snyk.io/test/npm/bee-ladybug/badge.svg)](https://security.snyk.io/package/npm/bee-ladybug)
 
@@ -27,7 +27,7 @@ BeeLadybug **non** è un widget per Canvas. È un piccolo core di debug open sou
 
 ### Dal browser, senza codice
 
-Installa l'estensione dal [Chrome Web Store](https://chrome.google.com/webstore/detail/hoeblomajmbdbgkklcggiiolhigfkpak), apri una pagina e premi **Attiva/Disattiva HUD**.
+Installa l'estensione dal [Chrome Web Store](https://chrome.google.com/webstore/detail/hoeblomajmbdbgkklcggiiolhigfkpak), apri una pagina e premi **Toggle HUD**.
 
 <!-- Firefox: inserisci qui il link di addons.mozilla.org quando l'estensione è pubblicata. -->
 <!-- Edge: inserisci qui il link di Microsoft Edge Add-ons. -->
@@ -323,7 +323,7 @@ const spider = new SpiderAdapter(bee, {
 spider.attach();
 ```
 
-Il pulsante **SPIDER** parte acceso. `longtask` oltre `longTaskThreshold` (default 50ms) diventa `telemetry` con `kind: 'longtask'`. Una risorsa oltre `resourceThreshold` (default 500ms) diventa un `warn`: `Risorsa lenta: <nome> (<ms>ms)`. Ogni lista dello snapshot tiene al massimo 40 voci già viste, regole `longtask` e `resource`. Se manca `PerformanceObserver`, o il browser non espone `longtask`, un solo log: `Long task detection non disponibile in questo browser`.
+Il pulsante **SPIDER** parte acceso. `longtask` oltre `longTaskThreshold` (default 50ms) diventa `telemetry` con `kind: 'longtask'`. Una risorsa oltre `resourceThreshold` (default 500ms) diventa un `warn`: `Slow resource: <nome> (<ms>ms)`. Ogni lista dello snapshot tiene al massimo 40 voci già viste, regole `longtask` e `resource`. Se manca `PerformanceObserver`, o il browser non espone `longtask`, un solo log: `Long task detection not available in this browser`.
 
 ## PythonBridge
 
@@ -465,15 +465,15 @@ Poi in Chrome:
 2. Attiva **Modalità sviluppatore**.
 3. **Carica estensione non pacchettizzata** e scegli la cartella `extension/`.
 
-Il pulsante **Attiva/Disattiva HUD** inietta l'HUD nella scheda attiva. Un secondo clic lo spegne senza ricaricare la pagina, un terzo lo riaccende. Su `chrome://` e sul Chrome Web Store il popup spiega che la pagina non si può ispezionare.
+Il pulsante **Toggle HUD** inietta l'HUD nella scheda attiva. Un secondo clic lo spegne senza ricaricare la pagina, un terzo lo riaccende. Su `chrome://` e sul Chrome Web Store il popup spiega che la pagina non si può ispezionare.
 
 Se la pagina ha un `canvas`, parte solo l'adapter Canvas (`autoPump`). DOM e CSS restano spenti e si accendono dai bottoni dell'HUD. Senza `canvas` partono DOM e CSS.
 
-Le entità non sono le variabili locali del gioco: il gioco le assegna a `window.__BEE_ENTITIES__` (un array di `{ name, x, y, width, height }`). Uno script nella pagina le invia all'HUD ogni 100 ms. Se la variabile manca, l'HUD scrive `nessuna entità: il gioco deve esporre window.__BEE_ENTITIES__`.
+Le entità non sono le variabili locali del gioco: il gioco le assegna a `window.__BEE_ENTITIES__` (un array di `{ name, x, y, width, height }`). Uno script nella pagina le invia all'HUD ogni 100 ms. Se la variabile manca, l'HUD scrive `no entities: the game must expose window.__BEE_ENTITIES__`.
 
 Le icone in `extension/icons/` sono segnaposto. Rigenerale con `node scripts/generate-extension-icons.js`, oppure sostituisci `icon16.png`, `icon48.png` e `icon128.png`.
 
-## Novità in 0.6.19
+## Novità in 0.6.20
 
 - Core, adapter Canvas, DOM, CSS, Ant e Spider, PythonBridge, registro dei toggle, gancio AI multi-provider.
 - Export HTML/JSON/CSV e CSS hunt.
@@ -498,6 +498,7 @@ Le icone in `extension/icons/` sono segnaposto. Rigenerale con `node scripts/gen
 - Un payload riusato non riscrive le righe già nei log.
 - `formatSimTime(59960)` dà `01:00.0`.
 - Un adapter che fallisce a `enable()` o `disable()` lascia una riga error, e una UI che lancia non rompe `sendData`.
+- Documentazione, commenti e testi dell'interfaccia sono in inglese. Questo README italiano resta come `README.it.md`; quello principale è [README.MD](README.MD).
 
 Storico completo, dalla versione più recente alla più vecchia: [CHANGELOG.md](https://github.com/antonioprosperi2-svg/BeeLadybug-universal/blob/main/CHANGELOG.md).
 
@@ -587,7 +588,8 @@ bee-ladybug/
 ├── package.json
 ├── LICENSE
 ├── tsconfig.json
-└── README.md
+├── README.md
+└── README.it.md
 ```
 
 ## Come contribuire

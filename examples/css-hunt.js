@@ -1,5 +1,5 @@
 /**
- * CSS hunt demo. Five planted bugs, no adapter logic in the page.
+ * CSS hunt demo. Seven planted bugs, no adapter logic in the page.
  */
 import { BeeLadybugCore, CSSAdapter, exportReport } from '../src/index.js';
 
