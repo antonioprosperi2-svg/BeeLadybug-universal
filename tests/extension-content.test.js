@@ -13,7 +13,7 @@ import {
 } from '../extension/content.src.js';
 import { onToggleClick } from '../extension/popup.js';
 
-test('con un canvas parte solo CanvasAdapter, senza canvas partono DOM e CSS', () => {
+test('with a canvas only CanvasAdapter starts, without a canvas DOM and CSS start', () => {
     assert.deepEqual(pagePlan(true), {
         canvas: true,
         domEnabled: false,
@@ -28,7 +28,7 @@ test('con un canvas parte solo CanvasAdapter, senza canvas partono DOM e CSS', (
     });
 });
 
-test('il canvas del gioco non è l\'overlay di BeeLadybug', () => {
+test('the game canvas is not the BeeLadybug overlay', () => {
     const game = { hasAttribute() { return false; } };
     const overlay = {
         hasAttribute(name) { return name === 'data-bee-ladybug-canvas'; }
@@ -41,7 +41,7 @@ test('il canvas del gioco non è l\'overlay di BeeLadybug', () => {
     assert.equal(findGameCanvas({ querySelectorAll() { return []; } }), null);
 });
 
-test('il messaggio entità accetta un array e segna assente tutto il resto', () => {
+test('the entity message accepts an array and marks everything else as missing', () => {
     const player = { name: 'player', x: 1 };
     assert.deepEqual(entitiesFromMessage({ source: 'bee-ladybug-entities', entities: [player] }), {
         accept: true,
@@ -53,7 +53,7 @@ test('il messaggio entità accetta un array e segna assente tutto il resto', () 
     assert.equal(entitiesFromMessage(null).accept, false);
 });
 
-test('senza __BEE_ENTITIES__ l\'HUD avvisa una volta, poi setEntities riceve la lista', () => {
+test('without __BEE_ENTITIES__ the HUD warns once, then setEntities receives the list', () => {
     const warns = [];
     const applied = [];
     const game = { setEntities(list) { applied.push(list); } };
@@ -70,7 +70,7 @@ test('senza __BEE_ENTITIES__ l\'HUD avvisa una volta, poi setEntities riceve la 
     assert.equal(warns.length, 1);
 });
 
-test('Spazio e frecce su un bottone dell\'HUD non lo riattivano', () => {
+test('Space and arrows on an HUD button do not trigger it again', () => {
     const events = [];
     const button = {
         blurred: 0,
@@ -139,7 +139,7 @@ test('Spazio e frecce su un bottone dell\'HUD non lo riattivano', () => {
     assert.equal(isHudGameKey(gameKey, root), false);
 });
 
-test('il bridge MAIN copia __BEE_ENTITIES__ ogni 100ms e non porta funzioni', () => {
+test('the MAIN bridge copies __BEE_ENTITIES__ every 100ms and carries no functions', () => {
     const code = readFileSync(new URL('../extension/entity-bridge.js', import.meta.url), 'utf8');
     const sandbox = {
         messages: [],
@@ -191,7 +191,7 @@ test('il bridge MAIN copia __BEE_ENTITIES__ ogni 100ms e non porta funzioni', ()
     assert.equal(sandbox.__BEE_LADYBUG_ENTITY_BRIDGE__, undefined);
 });
 
-test('il popup si chiude dopo aver inviato l\'HUD alla scheda', async () => {
+test('the popup closes after sending the HUD to the tab', async () => {
     const files = [];
     let closed = false;
     const message = await onToggleClick({
@@ -209,18 +209,18 @@ test('il popup si chiude dopo aver inviato l\'HUD alla scheda', async () => {
     assert.equal(closed, true);
 });
 
-test('una pagina protetta o un\'iniezione fallita lascia il popup aperto', async () => {
+test('a protected page or a failed injection leaves the popup open', async () => {
     let closed = false;
     const blocked = await onToggleClick({
         tabs: {
             query: async () => [{ id: 4, url: 'chrome://extensions/' }]
         },
         scripting: {
-            executeScript: async () => { throw new Error('non deve iniettare'); }
+            executeScript: async () => { throw new Error('must not inject'); }
         }
     }, () => { closed = true; });
     assert.equal(closed, false);
-    assert.match(blocked, /non si può ispezionare/);
+    assert.match(blocked, /cannot be inspected/);
 
     await assert.rejects(() => onToggleClick({
         tabs: {

@@ -1,5 +1,4 @@
-
-
+🇮🇹 [Leggi in italiano](README.it.md)
 
 # BeeLadybug
 [![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install-blue?logo=googlechrome)](https://chrome.google.com/webstore/detail/hoeblomajmbdbgkklcggiiolhigfkpak)
@@ -8,8 +7,8 @@
 [![npm](https://img.shields.io/npm/v/bee-ladybug)](https://www.npmjs.com/package/bee-ladybug)
 [![download](https://img.shields.io/npm/dm/bee-ladybug)](https://www.npmjs.com/package/bee-ladybug)
 [![](https://data.jsdelivr.com/v1/package/npm/bee-ladybug/badge)](https://www.jsdelivr.com/package/npm/bee-ladybug)
-![licenza](https://img.shields.io/npm/l/bee-ladybug)
-[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.19)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.19)
+![license](https://img.shields.io/npm/l/bee-ladybug)
+[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.20)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.20)
 [![size](https://img.shields.io/bundlephobia/minzip/bee-ladybug)](https://bundlephobia.com/package/bee-ladybug)
 [![Snyk](https://snyk.io/test/npm/bee-ladybug/badge.svg)](https://security.snyk.io/package/npm/bee-ladybug)
 
@@ -17,22 +16,22 @@
   <img src="https://beeenginejs.com/wp-content/uploads/2026/10/beeladybug-logo-animato-ezgif.com-effects.gif" alt="BeeLadybug logo" width="900" />
 </p>
 
-Overlay universale di telemetria e ispezione visiva per qualsiasi app web, gioco o processo Python.
+A universal telemetry and visual inspection overlay for any web app, game or Python process.
 
-BeeLadybug **non** è un widget per Canvas. È un piccolo core di debug open source che accetta pacchetti grezzi da qualsiasi sorgente (giochi Canvas 2D, pagine DOM, bot headless, processi Python, pipeline AI) e li mostra in un'unica console scura.
+BeeLadybug is **not** a Canvas widget. It is a small open-source debugging core that accepts raw packets from any source (Canvas 2D games, DOM pages, headless bots, Python processes, AI pipelines) and shows them in a single dark console.
 
-> Il Core non sa cosa sta monitorando. Riceve solo dati grezzi.
+> The Core does not know what it is monitoring. It only receives raw data.
 
-## Provalo in 30 secondi
+## Try it in 30 seconds
 
-### Dal browser, senza codice
+### In the browser, no code
 
-Installa l'estensione dal [Chrome Web Store](https://chrome.google.com/webstore/detail/hoeblomajmbdbgkklcggiiolhigfkpak), apri una pagina e premi **Attiva/Disattiva HUD**.
+Install the extension from the [Chrome Web Store](https://chrome.google.com/webstore/detail/hoeblomajmbdbgkklcggiiolhigfkpak), open a page and press **Toggle HUD**.
 
-<!-- Firefox: inserisci qui il link di addons.mozilla.org quando l'estensione è pubblicata. -->
-<!-- Edge: inserisci qui il link di Microsoft Edge Add-ons. -->
+<!-- Firefox: add the addons.mozilla.org link here once the extension is published. -->
+<!-- Edge: add the Microsoft Edge Add-ons link here. -->
 
-### Nel tuo progetto
+### In your project
 
 ```bash
 npm install bee-ladybug
@@ -45,35 +44,35 @@ const bee = new BeeLadybugCore();
 bee.sendData('fps', { value: 60 });
 ```
 
-Compare l'overlay. `F2` lo mostra o lo nasconde, `F8` esporta il report.
+The overlay appears. `F2` shows or hides it, `F8` exports the report.
 
-## Come appare
+## What it looks like
 
-![Pannello Core con HUD, grafico FPS e CSS hunt.](screenshot1_1280x800.png)
+![Core panel with HUD, FPS graph and CSS hunt.](screenshot1_1280x800.png)
 
-Pannello Core con HUD, grafico FPS e CSS hunt.
+Core panel with HUD, FPS graph and CSS hunt.
 
 ![WIDE](screenshot2_1280x800.png)
 
-Modalità WIDE con la sezione Issues.
+WIDE mode with the Issues section.
 
-![pillola](screenshot3_1280x800.png)
+![pill](screenshot3_1280x800.png)
 
-Pillola con gli FPS ed elemento evidenziato.
+Pill with the FPS and a highlighted element.
 
 ![export](screenshot4_1280x800.png)
 
-Report HTML esportato con F8.
+HTML report exported with F8.
 
-## Esempio in locale
+## Local example
 
-Servire la cartella con un server statico (i moduli ES non partono da `file://`):
+Serve the folder with a static server (ES modules do not load from `file://`):
 
 ```bash
 python -m http.server 8080
 ```
 
-Aprire `http://localhost:8080`. Premere `F2` / `F3` / `F4`. In console:
+Open `http://localhost:8080`. Press `F2` / `F3` / `F4`. In the console:
 
 ```js
 bee.sendData('log', { source: 'human', message: 'hello core' })
@@ -81,7 +80,7 @@ bee.sendData('fps', { value: 61 })
 bee.sendData('error', { source: 'ai', message: 'timeout' })
 ```
 
-Uso minimo in un'app:
+Minimal use in an app:
 
 ```js
 import { BeeLadybugCore } from './src/index.js';
@@ -90,38 +89,38 @@ const bee = new BeeLadybugCore();
 bee.sendData('log', { message: 'boot', source: 'app' });
 ```
 
-Core headless (bot, test, Node con DOM assente):
+Headless core (bots, tests, Node without a DOM):
 
 ```js
 const bee = new BeeLadybugCore({ ui: false, mount: false, autoAttach: false });
 bee.sendData('metric', { name: 'loss', value: 0.12 });
 ```
 
-## Contratto `sendData(type, payload)`
+## The `sendData(type, payload)` contract
 
-Gli adapter parlano **solo** così. Uno scalare viene avvolto in `{ value }`.
+Adapters talk **only** this way. A scalar is wrapped in `{ value }`.
 
-| `type` | `payload` | Effetto |
+| `type` | `payload` | Effect |
 | --- | --- | --- |
-| `fps` | `{ value }` | HUD + grafico storico |
-| `metric` | `{ name, value, unit? }` | HUD + serie storica |
+| `fps` | `{ value }` | HUD + history graph |
+| `metric` | `{ name, value, unit? }` | HUD + history series |
 | `coord` | `{ label?, x, y }` | HUD |
 | `state` | `{ key, value }` | HUD |
 | `log` | `{ message, level?, source? }` | console |
-| `warn` | `{ message, source? }` | console ambra |
-| `error` | `{ message, source? }` | console rossa |
-| `telemetry` | `{ kind?, duration?, source? }` | history + lampeggio pulsante adapter |
-| `clear` | `{ channel?: 'logs'\|'history'\|'hud' }` | reset buffer |
-| `sys` | emesso dal Core | freeze / visibilità / scala |
+| `warn` | `{ message, source? }` | amber console line |
+| `error` | `{ message, source? }` | red console line |
+| `telemetry` | `{ kind?, duration?, source? }` | history + adapter button flash |
+| `clear` | `{ channel?: 'logs'\|'history'\|'hud' }` | buffer reset |
+| `sys` | emitted by the Core | freeze / visibility / scale |
 
-Ogni pacchetto viene stampato con:
+Every packet is stamped with:
 
-- `wallTime` — orologio reale
-- `simTime` — tempo fittizio del Core
-- `frame` — frame-count indipendente dall'host
+- `wallTime` — real clock
+- `simTime` — the Core's simulated time
+- `frame` — frame count independent of the host
 
-Il freeze **non** ferma l'overlay. Ferma solo il clock fittizio. Gli adapter
-possono ascoltare `type: 'sys'` e mettere in pausa il loro mondo.
+Freeze does **not** stop the overlay. It only stops the simulated clock. Adapters
+can listen for `type: 'sys'` and pause their own world.
 
 ```js
 bee.subscribe((packet) => {
@@ -131,47 +130,47 @@ bee.subscribe((packet) => {
 });
 ```
 
-![Overlay Core: la ⓘ accanto a LIVE spiega che il freeze ferma solo il clock fittizio](https://raw.githubusercontent.com/antonioprosperi2-svg/BeeLadybug-universal/main/docs/overlay-core.jpg)
+![Core overlay: the ⓘ next to LIVE explains that freeze only stops the simulated clock](https://raw.githubusercontent.com/antonioprosperi2-svg/BeeLadybug-universal/main/docs/overlay-core.jpg)
 
-## Tasti
+## Keys
 
-| Tasto | Azione |
+| Key | Action |
 | --- | --- |
-| `F2` | Mostra o nasconde l'overlay. Le hitbox del canvas e i riquadri della CSS hunt seguono la visibilità. |
-| `F3` | Con l'overlay visibile, alterna il clock fittizio tra `slowScale` (default `0.25`) e `1`. Se il clock è fermo, lo rimette in moto. Il pulsante **1x LIVE** forza `1`. |
-| `F4` | Con l'overlay visibile, ferma o fa ripartire il clock fittizio. L'overlay continua a disegnarsi. |
-| `F6` | Con l'overlay visibile e `CSSAdapter` attaccato, accende o spegne la CSS hunt. La hunt parte spenta. Non scatta mentre si scrive in un campo. |
-| `F8` | Chiama `exportReport('html')` e scarica il report. Vale anche a overlay nascosto. |
-| `P` | Con la hunt accesa, blocca il pannello sull'elemento corrente. Ctrl, Meta e Alt lasciano il tasto al browser. |
-| `S` | Con la hunt accesa, scansiona la pagina. Stessi limiti di `P`. |
+| `F2` | Shows or hides the overlay. Canvas hitboxes and CSS hunt boxes follow its visibility. |
+| `F3` | With the overlay visible, switches the simulated clock between `slowScale` (default `0.25`) and `1`. If the clock is stopped, it starts it again. The **1x LIVE** button forces `1`. |
+| `F4` | With the overlay visible, stops or restarts the simulated clock. The overlay keeps drawing. |
+| `F6` | With the overlay visible and `CSSAdapter` attached, turns the CSS hunt on or off. The hunt starts off. It does not fire while you type in a field. |
+| `F8` | Calls `exportReport('html')` and downloads the report. Works with the overlay hidden too. |
+| `P` | With the hunt on, pins the panel to the current element. Ctrl, Meta and Alt leave the key to the browser. |
+| `S` | With the hunt on, scans the page. Same limits as `P`. |
 
-Niente `F12`, niente tilde: sui layout italiani la tilde non è un tasto unico.
+No `F12`, no tilde: on Italian keyboard layouts the tilde is not a single key.
 
-## Pannello
+## Panel
 
-- Il pannello nasce a 360×auto, con `top` e `left` a 12px.
-- Si tira dall'angolo: minimo 340px, massimo 90vw e 90vh.
-- La lista EVENTS cresce con l'altezza (`flex: 1`, minimo 140px).
-- Accanto a LIVE, **WIDE** porta la larghezza a 680px (entro il 90vw). Il pulsante diventa **COMPACT**, che torna a 360px.
-- Larghezza, altezza e quello stato stanno in `localStorage` (`bee-ladybug.panel`) e tornano all'avvio.
-- Il grafico FPS si ridisegna quando la misura cambia.
+- The panel starts at 360×auto, with `top` and `left` at 12px.
+- Drag the corner to resize it: minimum 340px, maximum 90vw and 90vh.
+- The EVENTS list grows with the height (`flex: 1`, minimum 140px).
+- Next to LIVE, **WIDE** sets the width to 680px (within 90vw). The button becomes **COMPACT**, which goes back to 360px.
+- Width, height and that state are stored in `localStorage` (`bee-ladybug.panel`) and restored on startup.
+- The FPS graph redraws when the size changes.
 
 ## Export
 
-- `F8`, il pulsante **F8 EXPORT**, o `exportReport()` producono il report.
-- `html` e `csv` sono stringhe, `json` è l'oggetto.
-- Con l'overlay montato il browser scarica `report-YYYYMMDD-HHMM.html` (o `.json` / `.csv`).
-- Senza overlay, o senza `document`, la chiamata restituisce il valore e non scarica nulla.
+- `F8`, the **F8 EXPORT** button, or `exportReport()` produce the report.
+- `html` and `csv` are strings, `json` is the object.
+- With the overlay mounted, the browser downloads `report-YYYYMMDD-HHMM.html` (or `.json` / `.csv`).
+- Without the overlay, or without `document`, the call returns the value and downloads nothing.
 
-Contenuto del file:
+File contents:
 
-- I log del Core, le serie e una sezione per ogni adapter che espone `snapshot()`.
-- Righe con lo stesso selettore, la stessa regola e lo stesso valore diventano una sola, con `×N` nel valore.
-- La severity `warm` è registrata come `warn`.
-- Il riepilogo errors/warnings/ok conta le righe degli adapter e i log del Core.
-- Il CSV ha le colonne `adapter,severity,selector,rule,value,source`.
-- Le coordinate delle hitbox canvas sono arrotondate a un decimale.
-- `#wpadminbar` e i suoi figli, i nodi nascosti, i box 0×0 e il chrome di BeeLadybug restano fuori dalle righe degli adapter.
+- The Core logs, the series and one section for each adapter that exposes `snapshot()`.
+- Rows with the same selector, rule and value become one row, with `×N` in the value.
+- The `warm` severity is recorded as `warn`.
+- The errors/warnings/ok summary counts the adapter rows and the Core logs.
+- The CSV has the columns `adapter,severity,selector,rule,value,source`.
+- Canvas hitbox coordinates are rounded to one decimal.
+- `#wpadminbar` and its children, hidden nodes, 0×0 boxes and the BeeLadybug chrome are left out of the adapter rows.
 
 ```js
 import { exportReport } from './src/index.js';
@@ -187,9 +186,9 @@ import { BeeLadybugCore, CanvasAdapter } from './src/index.js';
 
 const bee = new BeeLadybugCore();
 const adapter = new CanvasAdapter(bee, {
-  canvas,                 // HTMLCanvasElement del gioco
-  entities,               // array di AABB, tenuto per riferimento
-  overlay: true,          // hitbox su canvas stacked (default)
+  canvas,                 // the game's HTMLCanvasElement
+  entities,               // array of AABBs, kept by reference
+  overlay: true,          // hitboxes on a stacked canvas (default)
   computeCollisions: true
 });
 adapter.attach();
@@ -197,15 +196,15 @@ adapter.attach();
 function loop() {
   if (!adapter.frozen) updateGame(adapter.timeScale);
   drawGame();
-  adapter.pump();           // una volta per frame host
+  adapter.pump();           // once per host frame
   requestAnimationFrame(loop);
 }
 ```
 
-L'adapter accetta oggetti qualsiasi con `x/y/width/height` (o `worldX/worldY`).
-Disegna le hitbox su un canvas trasparente sopra il gioco: verde = ok, rosso = collide.
-Espone `frozen` e `timeScale` così l'host può mettere in pausa la simulazione.
-Pacchetti: `fps`, `metric entities`, `metric hits`, `coord` del player, `warn` all'ingresso collisione.
+The adapter accepts any object with `x/y/width/height` (or `worldX/worldY`).
+It draws the hitboxes on a transparent canvas above the game: green = ok, red = colliding.
+It exposes `frozen` and `timeScale` so the host can pause the simulation.
+Packets: `fps`, `metric entities`, `metric hits`, the player's `coord`, a `warn` when a collision starts.
 
 ## WebDOMAdapter
 
@@ -214,15 +213,15 @@ import { BeeLadybugCore, WebDOMAdapter } from './src/index.js';
 
 const bee = new BeeLadybugCore();
 const adapter = new WebDOMAdapter(bee, {
-  root: document.body,     // sottoalbero da ispezionare
+  root: document.body,     // subtree to inspect
   watch: ['.card', '#cta'],
   overlay: true,
-  autoTick: true           // non serve un game loop
+  autoTick: true           // no game loop needed
 });
 adapter.attach();
 ```
 
-Traduce il DOM in pacchetti: nodo sotto il puntatore, box model (margin / padding / content), conteggio nodi, mutazioni (`+n -n attr`). `F4` congela l'hover. `F2` nasconde overlay e highlight. Il Core non sa che esiste HTML.
+It translates the DOM into packets: the node under the pointer, the box model (margin / padding / content), the node count, mutations (`+n -n attr`). `F4` freezes the hover. `F2` hides the overlay and the highlight. The Core does not know HTML exists.
 
 ## CSS hunt (F6)
 
@@ -234,54 +233,54 @@ const css = new CSSAdapter(bee);
 css.attach();
 ```
 
-`F6` (pulsante **F6 CSS** accanto a F3/F4) accende la caccia. Sull'elemento sotto il puntatore l'overlay elenca:
+`F6` (the **F6 CSS** button next to F3/F4) turns the hunt on. For the element under the pointer, the overlay lists:
 
-- regole `!important` che gli corrispondono. Un foglio cross-origin è una nota grigia, una volta sola: `unreadable sheet: <href>`
-- overflow del viewport e margini negativi
-- testo trasparente, `opacity: 0`, o colore uguale allo sfondo
-- chi intercetta il click al centro, inclusi `::before` / `::after` fissi su `html` / `body`
-- un antenato che crea uno stacking context (`transform`, `opacity` sotto 1, `filter`, oppure `position` non static con `z-index`). I figli si raggruppano sulla causa: `div.hero creates stacking context (transform) - z-index of 3 children is trapped`. `will-change: transform` o `opacity` è una riga grigia, con la nota sullo `z-index` sulla stessa riga
-- `<img>` con rapporto del file diverso di oltre il 5% dal riquadro disegnato (`getBoundingClientRect`), solo se `object-fit` calcolato è `fill` (il default)
+- `!important` rules that match it. A cross-origin sheet is a gray note, shown once: `unreadable sheet: <href>`
+- viewport overflow and negative margins
+- transparent text, `opacity: 0`, or a color equal to the background
+- what intercepts a click at the center, including fixed `::before` / `::after` on `html` / `body`
+- an ancestor that creates a stacking context (`transform`, `opacity` below 1, `filter`, or a non-static `position` with `z-index`). Children are grouped under the cause: `div.hero creates stacking context (transform) - z-index of 3 children is trapped`. `will-change: transform` or `opacity` is a gray row, with the `z-index` note on the same row
+- an `<img>` whose file ratio differs by more than 5% from the drawn box (`getBoundingClientRect`), only when the computed `object-fit` is `fill` (the default)
 
-Scansione con `S`:
+Scanning with `S`:
 
-- `S` con la hunt accesa percorre la pagina.
-- L'overflow resta solo sull'elemento che lo causa. Un antenato si salta se un discendente sfora della stessa quantità (±2px), oppure se la larghezza del box ci sta nel viewport e a uscire è un figlio.
-- Righe uguali (stesso selettore e stesso problema) diventano una sola, con il conteggio (`article overflows viewport ×4`).
-- L'ordine è: causa di overflow, click bloccato, testo invisibile, immagine distorta, `!important`.
-- Un click sulla riga disegna il contorno rosso. `P` ferma il pannello sull'elemento corrente.
+- `S` with the hunt on walks the page.
+- An overflow stays only on the element that causes it. An ancestor is skipped if a descendant overflows by the same amount (±2px), or if the box width fits in the viewport and a child is what overflows.
+- Identical rows (same selector and same issue) become one, with the count (`article overflows viewport ×4`).
+- The order is: overflow cause, blocked click, invisible text, distorted image, `!important`.
+- Clicking a row draws the red outline. `P` pins the panel to the current element.
 
-Sezione Issues e pannello:
+Issues section and panel:
 
-- **Issues** raggruppa per causa: `body::after blocks clicks on 10 elements` è una riga rossa, e il click la apre sull'elenco degli elementi.
-- In cima alla sezione, la legenda dice rosso = bug e grigio = info.
-- Un foglio illeggibile è una riga grigia, una per foglio, e non entra tra i bug.
-- Le sezioni Status, Issues, Inspect ed Events si chiudono.
-- Misura e pulsante WIDE/COMPACT sono quelli della sezione Pannello.
+- **Issues** groups by cause: `body::after blocks clicks on 10 elements` is a red row, and clicking it opens the list of elements.
+- At the top of the section, the legend says red = bug and gray = info.
+- An unreadable sheet is a gray row, one per sheet, and is not counted as a bug.
+- The Status, Issues, Inspect and Events sections can be collapsed.
+- Size and the WIDE/COMPACT button are the ones described in the Panel section.
 
-Console e prestazioni:
+Console and performance:
 
-- In console un elemento pulito non viene scritto.
-- Con la hunt accesa restano fuori anche `hover` e `mutate attr` del DOM, a meno che `F3` SLOW sia acceso.
-- Ogni problema CSS viene scritto una sola volta per elemento ogni 5 secondi.
-- I fogli di stile restano in cache finché un `MutationObserver` non vede un cambio a `<style>` o `<link>`.
-- Hover è limitato a un frame.
+- A clean element is not written to the console.
+- With the hunt on, DOM `hover` and `mutate attr` lines are also left out, unless `F3` SLOW is on.
+- Each CSS issue is written only once per element every 5 seconds.
+- Stylesheets stay cached until a `MutationObserver` sees a change to `<style>` or `<link>`.
+- Hover is throttled to one frame.
 
-Limiti ed esclusioni:
+Limits and exclusions:
 
-- Ctrl, Meta e Alt arrivano al browser, quindi Ctrl+S, Cmd+S e Ctrl+P non fanno partire la scan né il pin.
-- Prima del primo movimento del mouse non c'è ispezione.
-- Scan, hover e pin saltano i nodi nascosti, `#wpadminbar` e il chrome di BeeLadybug (`data-bee-ladybug-css`).
-- Un colore in `oklch()`, `lab()`, `color()` o `color-mix()` non è testo invisibile: lo è solo un colore davvero trasparente.
-- I fogli disabilitati, o il cui `media` non coincide, non entrano tra le `!important`.
-- Lo snapshot tiene fino a 80 righe, e il taglio arriva dopo l'ordine per gravità.
-- `css.target`, `css.hits` e `css.pin` tornano ai valori di riposo quando la hunt si spegne. `css.hits` torna a 0 quando il puntatore lascia ogni nodo.
+- Ctrl, Meta and Alt reach the browser, so Ctrl+S, Cmd+S and Ctrl+P do not start the scan or the pin.
+- There is no inspection before the first mouse move.
+- Scan, hover and pin skip hidden nodes, `#wpadminbar` and the BeeLadybug chrome (`data-bee-ladybug-css`).
+- A color in `oklch()`, `lab()`, `color()` or `color-mix()` is not invisible text: only a truly transparent color is.
+- Disabled sheets, or sheets whose `media` does not match, are not counted among the `!important` rules.
+- The snapshot keeps up to 80 rows, and the cut happens after sorting by severity.
+- `css.target`, `css.hits` and `css.pin` return to their idle values when the hunt turns off. `css.hits` returns to 0 when the pointer leaves every node.
 
 Demo: `examples/css-hunt.html`.
 
-## Registro adapter (overlay)
+## Adapter registry (overlay)
 
-Il Core non conosce ANT/SPIDER. Gli adapter si iscrivono con hook propri; l'overlay disegna un toggle per ciascuno.
+The Core does not know ANT/SPIDER. Adapters register with their own hooks; the overlay draws one toggle for each.
 
 ```js
 bee.registerAdapter('probe', {
@@ -289,10 +288,10 @@ bee.registerAdapter('probe', {
   enable: () => observer.observe(root, opts),
   disable: () => observer.disconnect()
 });
-adapter.detach(); // chiama bee.unregisterAdapter('probe')
+adapter.detach(); // calls bee.unregisterAdapter('probe')
 ```
 
-Click sul pulsante → `enable()` / `disable()`. Un pacchetto `warn` o `telemetry` con `source` uguale al nome registrato fa lampeggiare quel pulsante, al massimo una volta ogni 1.5s.
+Clicking the button → `enable()` / `disable()`. A `warn` or `telemetry` packet whose `source` equals the registered name makes that button flash, at most once every 1.5s.
 
 ## AntAdapter
 
@@ -302,14 +301,14 @@ import { BeeLadybugCore, AntAdapter } from './src/index.js';
 const bee = new BeeLadybugCore();
 const ant = new AntAdapter(bee, {
   root: document.body,
-  threshold: 30          // mutazioni / secondo per nodo
+  threshold: 30          // mutations / second per node
 });
 ant.attach();
 ```
 
-`MutationObserver` indipendente da `WebDOMAdapter`. Il pulsante **ANT** parte acceso. Soglia default 30 mutazioni in `windowMs` 1000. Un `warn` per finestra, `source: 'ant'`, messaggio `High Mutation Rate on <selettore>`, payload `{ message, node }`. I record `characterData` contano sull'elemento padre. `#wpadminbar`, i nodi nascosti, i box 0×0 e il chrome di BeeLadybug non contano. Il selettore è `#id`, altrimenti `.primaClasse`, altrimenti il tag, con l'escape degli id e delle classi. Le righe calde scadono con la finestra; sopra 40 esce quella con meno mutazioni. `snapshot()` elenca le finestre ancora aperte: regola `mutations`, valore `N/1000ms`, severity `warn`.
+A `MutationObserver` independent of `WebDOMAdapter`. The **ANT** button starts on. Default threshold: 30 mutations within `windowMs` 1000. One `warn` per window, `source: 'ant'`, message `High Mutation Rate on <selector>`, payload `{ message, node }`. `characterData` records count on the parent element. `#wpadminbar`, hidden nodes, 0×0 boxes and the BeeLadybug chrome do not count. The selector is `#id`, otherwise `.firstClass`, otherwise the tag, with ids and classes escaped. Hot rows expire with the window; above 40, the one with the fewest mutations is dropped. `snapshot()` lists the windows still open: rule `mutations`, value `N/1000ms`, severity `warn`.
 
-`setRoot(root)` cambia radice e azzera i contatori. `setRoot(null)` smette di osservare. Senza root, senza `MutationObserver`, o se `observe()` lancia, parte un solo `warn` e il log non dice che l'osservazione è attiva.
+`setRoot(root)` changes the root and resets the counters. `setRoot(null)` stops observing. Without a root, without `MutationObserver`, or if `observe()` throws, a single `warn` is sent and the log does not claim that observation is active.
 
 ## SpiderAdapter
 
@@ -323,11 +322,11 @@ const spider = new SpiderAdapter(bee, {
 spider.attach();
 ```
 
-Il pulsante **SPIDER** parte acceso. `longtask` oltre `longTaskThreshold` (default 50ms) diventa `telemetry` con `kind: 'longtask'`. Una risorsa oltre `resourceThreshold` (default 500ms) diventa un `warn`: `Risorsa lenta: <nome> (<ms>ms)`. Ogni lista dello snapshot tiene al massimo 40 voci già viste, regole `longtask` e `resource`. Se manca `PerformanceObserver`, o il browser non espone `longtask`, un solo log: `Long task detection non disponibile in questo browser`.
+The **SPIDER** button starts on. A `longtask` above `longTaskThreshold` (default 50ms) becomes `telemetry` with `kind: 'longtask'`. A resource above `resourceThreshold` (default 500ms) becomes a `warn`: `Slow resource: <name> (<ms>ms)`. Each snapshot list keeps at most 40 entries already seen, with rules `longtask` and `resource`. If `PerformanceObserver` is missing, or the browser does not expose `longtask`, a single log line: `Long task detection not available in this browser`.
 
 ## PythonBridge
 
-Python non vede l'overlay. Manda JSON. Il browser lo srotola in `sendData()`.
+Python does not see the overlay. It sends JSON. The browser unpacks it into `sendData()`.
 
 ```js
 import { BeeLadybugCore, PythonBridge } from './src/index.js';
@@ -336,26 +335,26 @@ const bee = new BeeLadybugCore();
 const bridge = new PythonBridge(bee, { url: 'ws://127.0.0.1:8765' });
 bridge.connect();
 
-// stesso parser, senza socket:
+// same parser, no socket:
 bridge.ingest({ type: 'metric', payload: { name: 'loss', value: 0.12 } });
 ```
 
-Forma del filo:
+Wire format:
 
 ```json
 { "type": "log", "payload": { "message": "epoch 3" } }
 { "type": "error", "message": "CUDA OOM" }
 ```
 
-Sender di esempio (solo stdlib, nessun pip):
+Example sender (stdlib only, no pip):
 
 ```bash
 python examples/python/sender.py
 ```
 
-Poi aprire `http://localhost:8080/examples/python.html` e Connect. I pulsanti mock funzionano anche a processo spento.
+Then open `http://localhost:8080/examples/python.html` and click Connect. The mock buttons work even with the process stopped.
 
-![Overlay PythonBridge: ASK AI e quadratini mock/echo per scegliere il provider](https://raw.githubusercontent.com/antonioprosperi2-svg/BeeLadybug-universal/main/docs/overlay-python.jpg)
+![PythonBridge overlay: ASK AI and the mock/echo squares to choose the provider](https://raw.githubusercontent.com/antonioprosperi2-svg/BeeLadybug-universal/main/docs/overlay-python.jpg)
 
 ## npm / TypeScript
 
@@ -369,11 +368,11 @@ npm run lint
 import { BeeLadybugCore } from 'bee-ladybug';
 ```
 
-Il runtime resta JavaScript ESM. I tipi stanno in `src/index.d.ts` (`package.json` → `"types"`).
+The runtime stays JavaScript ESM. The types live in `src/index.d.ts` (`package.json` → `"types"`).
 
-## Assistente AI (gancio, nessun vendor)
+## AI assistant (hook, no vendor)
 
-BeeLadybug **non** chiama OpenAI, Claude o Ollama. Lo sviluppatore innesta i propri modelli. `registerAssistant` **aggiunge** (non sostituisce gli altri). `setActiveAssistant(name)` sceglie chi risponde a **ASK AI**.
+BeeLadybug does **not** call OpenAI, Claude or Ollama. Developers plug in their own models. `registerAssistant` **adds** a provider (it does not replace the others). `setActiveAssistant(name)` chooses who answers **ASK AI**.
 
 ```js
 bee.registerAssistant({
@@ -401,12 +400,12 @@ bee.registerAssistant({
 });
 
 bee.setActiveAssistant('ollama');
-await bee.ask('perché il loss sale?');
+await bee.ask('why is the loss going up?');
 ```
 
-Il Core manda un **snapshot** (log recenti, HUD, metriche) a `complete()`. Chiavi tipo `token`/`password` vengono oscurate. In overlay: pulsante **ASK AI** e un quadratino per ogni provider; quello attivo è evidenziato. Senza provider, il bottone spiega come collegarlo. `setAssistant` resta come scorciatoia: registra e attiva, senza cancellare gli altri.
+The Core sends a **snapshot** (recent logs, HUD, metrics) to `complete()`. Keys such as `token`/`password` are redacted. In the overlay: an **ASK AI** button and one small square per provider; the active one is highlighted. Without a provider, the button explains how to connect one. `setAssistant` remains as a shortcut: it registers and activates, without removing the others.
 
-## API Core
+## Core API
 
 ```js
 const bee = new BeeLadybugCore({
@@ -417,14 +416,14 @@ const bee = new BeeLadybugCore({
   slowScale: 0.25,
   maxLogs: 250,
   historySize: 120,
-  mount: 'auto',   // document.body, HTMLElement, o false
+  mount: 'auto',   // document.body, an HTMLElement, or false
   ui: true,
   autoAttach: true,
   autoStart: true
 });
 
 bee.sendData(type, payload);
-bee.subscribe(handler);          // ritorna unsubscribe
+bee.subscribe(handler);          // returns unsubscribe
 bee.getState();
 bee.getLogs();
 bee.getHistory('fps');
@@ -441,83 +440,84 @@ bee.toggleAdapter('probe');
 bee.destroy();
 ```
 
-## Estensione per browser
+## Browser extension
 
 ### Chrome Web Store
 
-Installa BeeLadybug dal [Chrome Web Store](https://chrome.google.com/webstore/detail/hoeblomajmbdbgkklcggiiolhigfkpak).
+Install BeeLadybug from the [Chrome Web Store](https://chrome.google.com/webstore/detail/hoeblomajmbdbgkklcggiiolhigfkpak).
 
-<!-- Edge: inserisci qui il link di Microsoft Edge Add-ons. -->
-<!-- Firefox: inserisci qui il link di addons.mozilla.org quando l'estensione è pubblicata. -->
+<!-- Edge: add the Microsoft Edge Add-ons link here. -->
+<!-- Firefox: add the addons.mozilla.org link here once the extension is published. -->
 
-L'estensione sta in `extension/` e non entra nel pacchetto npm. Non raccoglie dati e non fa richieste di rete. Il permesso è solo sulla scheda attiva, e solo quando premi il pulsante.
+The extension lives in `extension/` and is not part of the npm package. It collects no data and makes no network requests. Its permission covers only the active tab, and only when you press the button.
 
-### Installazione da sorgente
+### Install from source
 
 ```bash
 npm install
 npm run build:extension
 ```
 
-Poi in Chrome:
+Then in Chrome:
 
-1. Apri `chrome://extensions`.
-2. Attiva **Modalità sviluppatore**.
-3. **Carica estensione non pacchettizzata** e scegli la cartella `extension/`.
+1. Open `chrome://extensions`.
+2. Turn on **Developer mode**.
+3. Click **Load unpacked** and choose the `extension/` folder.
 
-Il pulsante **Attiva/Disattiva HUD** inietta l'HUD nella scheda attiva. Un secondo clic lo spegne senza ricaricare la pagina, un terzo lo riaccende. Su `chrome://` e sul Chrome Web Store il popup spiega che la pagina non si può ispezionare.
+The **Toggle HUD** button injects the HUD into the active tab. A second click turns it off without reloading the page, a third turns it back on. On `chrome://` pages and on the Chrome Web Store, the popup explains that the page cannot be inspected.
 
-Se la pagina ha un `canvas`, parte solo l'adapter Canvas (`autoPump`). DOM e CSS restano spenti e si accendono dai bottoni dell'HUD. Senza `canvas` partono DOM e CSS.
+If the page has a `canvas`, only the Canvas adapter starts (`autoPump`). DOM and CSS stay off and can be turned on from the HUD buttons. Without a `canvas`, DOM and CSS start.
 
-Le entità non sono le variabili locali del gioco: il gioco le assegna a `window.__BEE_ENTITIES__` (un array di `{ name, x, y, width, height }`). Uno script nella pagina le invia all'HUD ogni 100 ms. Se la variabile manca, l'HUD scrive `nessuna entità: il gioco deve esporre window.__BEE_ENTITIES__`.
+Entities are not the game's local variables: the game assigns them to `window.__BEE_ENTITIES__` (an array of `{ name, x, y, width, height }`). A script in the page sends them to the HUD every 100 ms. If the variable is missing, the HUD writes `no entities: the game must expose window.__BEE_ENTITIES__`.
 
-Le icone in `extension/icons/` sono segnaposto. Rigenerale con `node scripts/generate-extension-icons.js`, oppure sostituisci `icon16.png`, `icon48.png` e `icon128.png`.
+The icons in `extension/icons/` are placeholders. Regenerate them with `node scripts/generate-extension-icons.js`, or replace `icon16.png`, `icon48.png` and `icon128.png`.
 
-## Novità in 0.6.19
+## What's new in 0.6.20
 
-- Core, adapter Canvas, DOM, CSS, Ant e Spider, PythonBridge, registro dei toggle, gancio AI multi-provider.
-- Export HTML/JSON/CSV e CSS hunt.
-- Pannello ridimensionabile con WIDE/COMPACT, trascinabile dall'header e riducibile a una pillola con la coccinella e gli FPS.
-- L'overlay canvas resta trasparente anche se la pagina colora tutti i `canvas`.
-- L'HUD ha lo sfondo opaco su ogni sezione.
-- Le segnalazioni CSS ripetute stanno su una riga, e `error` resta solo per ciò che si vede.
-- Il file HTML di F8 filtra le gravità e raggruppa le regole `!important`.
-- L'estensione, su una pagina con canvas, avvia solo CanvasAdapter e legge le entità da `window.__BEE_ENTITIES__`.
-- Il popup dell'estensione si chiude dopo l'iniezione.
-- Il pulsante PYTHON ferma il socket e l'ingest.
-- `connect()` con il pulsante PYTHON spento non apre il socket.
-- Una chiusura voluta del socket non sembra una caduta.
-- Un `reconnectMs` non valido torna a 1500, e `snapshot()` non lancia su un valore circolare.
-- L'HUD è costruito con nodi DOM e `textContent`, senza assegnare stringhe HTML.
-- Il README è riordinato: prova rapida, screenshot, sezioni tecniche, estensione e struttura del progetto.
-- Il clock fittizio gira anche in Node, senza `requestAnimationFrame`.
-- `sendData('clear', 'logs')` cancella solo quel canale.
-- Metriche, FPS e coordinate accettano solo numeri finiti o stringhe numeriche: `null`, booleani, array e stringhe vuote non diventano 0 o 1.
-- Opzioni `undefined` o non valide tornano ai default.
-- `destroy()` spegne gli adapter attivi.
-- Un payload riusato non riscrive le righe già nei log.
-- `formatSimTime(59960)` dà `01:00.0`.
-- Un adapter che fallisce a `enable()` o `disable()` lascia una riga error, e una UI che lancia non rompe `sendData`.
+- Core, Canvas, DOM, CSS, Ant and Spider adapters, PythonBridge, toggle registry, multi-provider AI hook.
+- HTML/JSON/CSV export and CSS hunt.
+- Resizable panel with WIDE/COMPACT, draggable by the header and collapsible to a pill with the ladybug and the FPS.
+- The canvas overlay stays transparent even if the page colors every `canvas`.
+- The HUD has an opaque background on every section.
+- Repeated CSS reports fit on one row, and `error` is kept only for what is visible.
+- The F8 HTML file filters severities and groups `!important` rules.
+- On a page with a canvas, the extension starts only CanvasAdapter and reads entities from `window.__BEE_ENTITIES__`.
+- The extension popup closes after injecting.
+- The PYTHON button stops the socket and ingest.
+- `connect()` with the PYTHON button off does not open the socket.
+- An intentional socket close does not look like a drop.
+- An invalid `reconnectMs` falls back to 1500, and `snapshot()` does not throw on a circular value.
+- The HUD is built with DOM nodes and `textContent`, without assigning HTML strings.
+- The README is reorganized: quick try, screenshots, technical sections, extension and project structure.
+- The simulated clock also runs in Node, without `requestAnimationFrame`.
+- `sendData('clear', 'logs')` clears only that channel.
+- Metrics, FPS and coordinates accept only finite numbers or numeric strings: `null`, booleans, arrays and empty strings do not become 0 or 1.
+- `undefined` or invalid options fall back to the defaults.
+- `destroy()` turns off active adapters.
+- A reused payload does not rewrite rows already in the log.
+- `formatSimTime(59960)` gives `01:00.0`.
+- An adapter whose `enable()` or `disable()` fails leaves an error row, and a UI that throws does not break `sendData`.
+- Docs, comments and UI strings are in English. The Italian README is kept as [README.it.md](README.it.md).
 
-Storico completo, dalla versione più recente alla più vecchia: [CHANGELOG.md](https://github.com/antonioprosperi2-svg/BeeLadybug-universal/blob/main/CHANGELOG.md).
+Full history, newest first: [CHANGELOG.md](https://github.com/antonioprosperi2-svg/BeeLadybug-universal/blob/main/CHANGELOG.md).
 
-## Struttura del progetto
+## Project structure
 
-### Perché questa struttura
+### Why this structure
 
-Il file storico `BeeLadybug` era accoppiato a un engine di gioco (entità,
-hitbox, `ctx.drawOverlay`). Quello non scala a un sito HTML o a un modello
-Python. Per questo il progetto riparte da zero con due strati:
+The original `BeeLadybug` file was coupled to a game engine (entities,
+hitboxes, `ctx.drawOverlay`). That does not scale to an HTML site or a Python
+model. So the project starts over with two layers:
 
-| Strato | Responsabilità |
+| Layer | Responsibility |
 | --- | --- |
-| `src/core/` | Orologio fittizio, buffer, grafici, overlay cyberpunk |
-| `src/adapters/` | Traduttori. Convertono un mondo specifico in `sendData()` |
+| `src/core/` | Simulated clock, buffers, graphs, cyberpunk overlay |
+| `src/adapters/` | Translators. They turn a specific world into `sendData()` |
 
-L'overlay **non** è disegnato sul Canvas. È un pannello HTML in Shadow DOM:
-funziona sopra un gioco, sopra una pagina, o da solo in una sandbox.
+The overlay is **not** drawn on the Canvas. It is an HTML panel in Shadow DOM:
+it works on top of a game, on top of a page, or on its own in a sandbox.
 
-### Cartelle
+### Folders
 
 ```
 bee-ladybug/
@@ -542,7 +542,7 @@ bee-ladybug/
 │   ├── popup.html
 │   ├── popup.js
 │   ├── content.src.js
-│   ├── content.js          (generato da npm run build:extension)
+│   ├── content.js          (generated by npm run build:extension)
 │   ├── entity-bridge.js
 │   └── icons/
 │       ├── icon16.png
@@ -587,13 +587,14 @@ bee-ladybug/
 ├── package.json
 ├── LICENSE
 ├── tsconfig.json
-└── README.md
+├── README.md
+└── README.it.md
 ```
 
-## Come contribuire
+## How to contribute
 
-Il Core resta cieco. Se una feature ha bisogno di conoscere Canvas, DOM o
-Python, vive in un adapter. Patch al Core solo per clock, buffer, protocollo
-o UI condivisa.
+The Core stays blind. If a feature needs to know about Canvas, DOM or
+Python, it lives in an adapter. Core patches only for the clock, buffers,
+protocol or shared UI.
 
-Issue, fork e pull request: [CONTRIBUTING.md](CONTRIBUTING.md). Comportamento in community: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Una vulnerabilità si segnala in privato, come descritto in [SECURITY.md](SECURITY.md).
+Issues, forks and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md). Community behavior: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Report a vulnerability privately, as described in [SECURITY.md](SECURITY.md).

@@ -37,13 +37,13 @@ addBtn?.addEventListener('click', () => {
     n += 1;
     const card = document.createElement('article');
     card.className = 'card';
-    card.innerHTML = `<h2>Card ${n}</h2><p>Nodo inserito a runtime. L'adapter deve loggare mutate +1.</p>`;
+    card.innerHTML = `<h2>Card ${n}</h2><p>Node inserted at runtime. The adapter should log mutate +1.</p>`;
     list.appendChild(card);
 });
 
 bumpBtn?.addEventListener('click', () => {
     const wide = cta.classList.toggle('wide');
-    cta.textContent = wide ? 'CTA allargata' : 'Call to action';
+    cta.textContent = wide ? 'CTA widened' : 'Call to action';
 });
 
 const burstBtn = document.getElementById('burst-mutate');

@@ -32,9 +32,9 @@ The Core stays blind: it only receives raw packets through `sendData(type, paylo
 5. Add or update a test when you change behavior, and add a short line to `CHANGELOG.md`.
 6. Open a pull request with a clear description: what changed and why, and how you tested it.
 
-## Pubblicare una release
+## Publishing a release
 
-`BEE_LADYBUG_VERSION` in `src/core/BeeLadybugCore.js` e `version` in `package.json` devono restare uguali. Una versione già pubblicata su npm non si può ripubblicare: ogni release ha un numero nuovo.
+`BEE_LADYBUG_VERSION` in `src/core/BeeLadybugCore.js` and `version` in `package.json` must stay equal. A version already published on npm cannot be published again: every release gets a new number.
 
 ```
 npm run typecheck

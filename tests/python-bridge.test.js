@@ -11,7 +11,7 @@ function makeCore() {
     });
 }
 
-test('snapshot registra le metriche più recenti senza aprire il socket', () => {
+test('snapshot records the latest metrics without opening the socket', () => {
     const bee = makeCore();
     const bridge = new PythonBridge(bee);
 
@@ -74,7 +74,7 @@ function installFakeSocket() {
     };
 }
 
-test('pulsante spento: connect non apre e, riacceso, apre se era richiesto', () => {
+test('button off: connect does not open and, once back on, opens if it was requested', () => {
     const sockets = installFakeSocket();
     const bee = makeCore();
     const bridge = new PythonBridge(bee);
@@ -97,7 +97,7 @@ test('pulsante spento: connect non apre e, riacceso, apre se era richiesto', () 
     }
 });
 
-test('pulsante spento: ingest non aggiunge metriche né log', () => {
+test('button off: ingest adds no metrics or logs', () => {
     const bee = makeCore();
     const bridge = new PythonBridge(bee);
     bridge.ingest({ type: 'metric', payload: { name: 'loss', value: 0.5 } });
@@ -117,7 +117,7 @@ test('pulsante spento: ingest non aggiunge metriche né log', () => {
     bee.destroy();
 });
 
-test('disconnect con close sincrona non manda socket closed e non riapre', () => {
+test('disconnect with a synchronous close does not send socket closed and does not reopen', () => {
     const sockets = installFakeSocket();
     const timeouts = [];
     const previousTimeout = globalThis.setTimeout;
@@ -149,7 +149,7 @@ test('disconnect con close sincrona non manda socket closed e non riapre', () =>
     }
 });
 
-test('reconnectMs 0 usa 1500 anche se viene azzerato dopo', () => {
+test('reconnectMs 0 uses 1500 even if it is zeroed later', () => {
     const sockets = installFakeSocket();
     const timeouts = [];
     const previousTimeout = globalThis.setTimeout;
@@ -174,7 +174,7 @@ test('reconnectMs 0 usa 1500 anche se viene azzerato dopo', () => {
     }
 });
 
-test('una metrica circolare non fa lanciare snapshot', () => {
+test('a circular metric does not make snapshot throw', () => {
     const bee = makeCore();
     const bridge = new PythonBridge(bee);
     const value = { name: 'loop' };

@@ -11,7 +11,7 @@ function makeCore() {
     });
 }
 
-test('exportReport JSON raccoglie log, serie e snapshot registrati', () => {
+test('exportReport JSON collects logs, series and registered snapshots', () => {
     const bee = makeCore();
     bee.sendData('fps', { value: 10, source: 'host' });
     bee.sendData('fps', { value: 30, source: 'host' });
@@ -64,7 +64,7 @@ test('exportReport JSON raccoglie log, serie e snapshot registrati', () => {
     bee.destroy();
 });
 
-test('exportReport CSV e HTML restano stringhe e non scaricano in headless', () => {
+test('exportReport CSV and HTML stay strings and do not download when headless', () => {
     const bee = makeCore();
     assert.equal(bee.ui, null);
     const previousDocument = globalThis.document;
@@ -114,7 +114,7 @@ test('exportReport CSV e HTML restano stringhe e non scaricano in headless', () 
     }
 });
 
-test('uno snapshot che fallisce diventa una riga warn e gli altri restano', () => {
+test('a failing snapshot becomes a warn row and the others remain', () => {
     const bee = makeCore();
     bee.registerAdapter('bad', {
         enable() {},
@@ -139,7 +139,7 @@ test('uno snapshot che fallisce diventa una riga warn e gli altri restano', () =
     bee.destroy();
 });
 
-test('isReportNoise salta nascosti, barra WordPress e chrome BeeLadybug', () => {
+test('isReportNoise skips hidden nodes, the WordPress bar and BeeLadybug chrome', () => {
     assert.equal(isReportNoise(null), false);
     assert.equal(isReportNoise({ id: 'wpadminbar', nodeType: 1 }), true);
     assert.equal(isReportNoise({ className: 'ab-item', nodeType: 1 }), true);
@@ -200,7 +200,7 @@ test('isReportNoise salta nascosti, barra WordPress e chrome BeeLadybug', () => 
     }), true);
 });
 
-test('righe identiche contano una volta, warm diventa warn, e il log entra nel riepilogo', () => {
+test('identical rows count once, warm becomes warn, and the log enters the summary', () => {
     const bee = makeCore();
     bee.sendData('error', { source: 'core', message: 'boom', level: 'warm' });
     bee.registerAdapter('probe', {
@@ -232,7 +232,7 @@ test('righe identiche contano una volta, warm diventa warn, e il log entra nel r
     bee.destroy();
 });
 
-test('il download si chiama report-AAAAMMGG-HHMM.html', () => {
+test('the download is named report-YYYYMMDD-HHMM.html', () => {
     const bee = makeCore();
     bee.ui = { mounted: true, destroy() {} };
     const links = [];
@@ -271,7 +271,7 @@ test('il download si chiama report-AAAAMMGG-HHMM.html', () => {
     }
 });
 
-test('l\'HTML filtra le gravità, raggruppa !important e omette gli skip link', () => {
+test('the HTML filters severities, groups !important and omits skip links', () => {
     const bee = makeCore();
     bee.registerAdapter('css', {
         enable() {},
@@ -292,9 +292,9 @@ test('l\'HTML filtra le gravità, raggruppa !important e omette gli skip link', 
     assert.equal(json.adapters[0].items.length, 4);
     const html = exportReport(bee, { format: 'html' });
     assert.match(html, /data-filter="error"/);
-    assert.match(html, /mostra info \(1\)/);
+    assert.match(html, /show info \(1\)/);
     assert.match(html, /class="hide-info"/);
-    assert.match(html, /<summary>2 elementi<\/summary>/);
+    assert.match(html, /<summary>2 elements<\/summary>/);
     assert.match(html, /<li>div\.a<\/li>/);
     assert.match(html, /<li>div\.b<\/li>/);
     assert.equal(html.includes('button#uw-skip-to-main'), false);

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -68,10 +68,10 @@
     <main>
         <h1>PythonBridge</h1>
         <p class="lede">
-            Python non disegna l'overlay. Manda JSON su WebSocket; il bridge chiama
-            <code>sendData()</code>. I pulsanti mock usano lo stesso parser, senza processo Python.
-            In questa demo ci sono due assistenti mock (<code>mock</code> e <code>echo</code>):
-            i quadratini accanto ad ASK AI scelgono chi risponde.
+            Python does not draw the overlay. It sends JSON over a WebSocket; the bridge calls
+            <code>sendData()</code>. The mock buttons use the same parser, with no Python process.
+            This demo has two mock assistants (<code>mock</code> and <code>echo</code>):
+            the small squares next to ASK AI choose who answers.
         </p>
         <div class="status">py.status <span id="py-status">IDLE</span></div>
         <div class="row">
@@ -79,7 +79,7 @@
             <button id="py-disconnect" type="button">Disconnect</button>
             <button id="py-log" type="button">Mock log</button>
             <button id="py-metric" type="button">Mock loss</button>
-            <button id="py-error" type="button">Mock errore AI</button>
+            <button id="py-error" type="button">Mock AI error</button>
             <button id="export-report" type="button">Export report</button>
         </div>
         <pre>python examples/python/sender.py</pre>

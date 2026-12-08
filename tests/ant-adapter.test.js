@@ -85,7 +85,7 @@ afterEach(() => {
     else delete globalThis.getComputedStyle;
 });
 
-test('AntAdapter attach senza MutationObserver non lancia', () => {
+test('AntAdapter attach without MutationObserver does not throw', () => {
     delete globalThis.MutationObserver;
     const bee = makeCore();
     const ant = new AntAdapter(bee, { root: fakeNode({ id: 'stage' }) });
@@ -96,7 +96,7 @@ test('AntAdapter attach senza MutationObserver non lancia', () => {
     bee.destroy();
 });
 
-test('AntAdapter soglia e selettore, poi si spegne su detach', () => {
+test('AntAdapter threshold and selector, then shuts down on detach', () => {
     const observers = installFakeMutationObserver();
     const bee = makeCore();
     const root = fakeNode({ id: 'stage' });
@@ -119,7 +119,7 @@ test('AntAdapter soglia e selettore, poi si spegne su detach', () => {
 
     observers[0].emit(burst);
     const warns = bee.getLogs().filter((packet) => packet.type === 'warn' && packet.source === 'ant');
-    assert.equal(warns.length, 1, 'un solo warn per finestra');
+    assert.equal(warns.length, 1, 'one warn per window');
 
     ant.detach();
     assert.equal(observers[0].disconnected, true);
@@ -128,7 +128,7 @@ test('AntAdapter soglia e selettore, poi si spegne su detach', () => {
     bee.destroy();
 });
 
-test('AntAdapter usa la prima classe se manca l\'id', () => {
+test('AntAdapter uses the first class when the id is missing', () => {
     const observers = installFakeMutationObserver();
     const bee = makeCore();
     const root = fakeNode();
@@ -142,7 +142,7 @@ test('AntAdapter usa la prima classe se manca l\'id', () => {
     bee.destroy();
 });
 
-test('snapshot elenca i nodi sopra soglia e salta la barra WordPress', () => {
+test('snapshot lists nodes above the threshold and skips the WordPress bar', () => {
     const observers = installFakeMutationObserver();
     const bee = makeCore();
     const root = fakeNode({ id: 'stage' });
@@ -183,7 +183,7 @@ test('snapshot elenca i nodi sopra soglia e salta la barra WordPress', () => {
     bee.destroy();
 });
 
-test('un burst sulla barra admin, sui figli e sui nodi nascosti non produce warn', () => {
+test('a burst on the admin bar, its children and hidden nodes produces no warn', () => {
     globalThis.getComputedStyle = (node) => ({
         display: node.hiddenBox ? 'none' : 'block',
         visibility: 'visible'
@@ -219,7 +219,7 @@ test('un burst sulla barra admin, sui figli e sui nodi nascosti non produce warn
     bee.destroy();
 });
 
-test('characterData conta sull\'elemento: due nodi di testo, una finestra, un warn', () => {
+test('characterData counts on the element: two text nodes, one window, one warn', () => {
     const observers = installFakeMutationObserver();
     const bee = makeCore();
     const parent = boxed({ id: 'ticker' });
@@ -245,7 +245,7 @@ test('characterData conta sull\'elemento: due nodi di testo, una finestra, un wa
     bee.destroy();
 });
 
-test('il selettore fa escape di id e classe come WebDOMAdapter', () => {
+test('the selector escapes id and class like WebDOMAdapter', () => {
     const observers = installFakeMutationObserver();
     const bee = makeCore();
     const odd = boxed({ id: 'x:y' });
@@ -259,7 +259,7 @@ test('il selettore fa escape di id e classe come WebDOMAdapter', () => {
     bee.destroy();
 });
 
-test('dopo windowMs la riga esce da #hot e non occupa il tetto di 40', async () => {
+test('after windowMs the row leaves #hot and does not count toward the cap of 40', async () => {
     const observers = installFakeMutationObserver();
     const bee = makeCore();
     const ant = new AntAdapter(bee, { root: boxed({ id: 'stage' }), threshold: 2, windowMs: 50 });
@@ -270,20 +270,20 @@ test('dopo windowMs la riga esce da #hot e non occupa il tetto di 40', async () 
     assert.equal(ant.snapshot().items.length, 40);
 
     await delay(90);
-    assert.deepEqual(ant.snapshot().items, [], 'finestre scadute fuori dallo snapshot');
+    assert.deepEqual(ant.snapshot().items, [], 'expired windows are out of the snapshot');
 
     const fresh = Array.from({ length: 5 }, (_, i) => boxed({ id: `fresh${i}` }));
     for (const node of fresh) observers[0].emit(burst(node, 2));
     assert.deepEqual(
         ant.snapshot().items.map((item) => item.selector).sort(),
         ['#fresh0', '#fresh1', '#fresh2', '#fresh3', '#fresh4'],
-        'le righe scadute non spingono fuori quelle nuove'
+        'expired rows do not push out new ones'
     );
     ant.detach();
     bee.destroy();
 });
 
-test('oltre 40 righe esce quella con meno mutazioni, non la più vecchia', () => {
+test('past 40 rows the one with the fewest mutations leaves, not the oldest', () => {
     const observers = installFakeMutationObserver();
     const bee = makeCore();
     const ant = new AntAdapter(bee, { root: boxed({ id: 'stage' }), threshold: 2, windowMs: 60000 });
@@ -295,14 +295,14 @@ test('oltre 40 righe esce quella con meno mutazioni, non la più vecchia', () =>
 
     const selectors = ant.snapshot().items.map((item) => item.selector);
     assert.equal(selectors.length, 40);
-    assert.equal(selectors.includes('#n0'), true, 'la più vecchia ma con più mutazioni resta');
-    assert.equal(selectors.includes('#n1'), false, 'la più vecchia tra quelle col conteggio minimo esce');
+    assert.equal(selectors.includes('#n0'), true, 'the oldest row with more mutations stays');
+    assert.equal(selectors.includes('#n1'), false, 'the oldest among those with the lowest count leaves');
     assert.equal(selectors.includes('#big'), true);
     ant.detach();
     bee.destroy();
 });
 
-test('attach senza root avvisa una volta e setRoot avvia e ferma l\'observer', () => {
+test('attach without a root warns once and setRoot starts and stops the observer', () => {
     const observers = installFakeMutationObserver();
     const bee = makeCore();
     const ant = new AntAdapter(bee, { root: null, threshold: 2 });
@@ -325,8 +325,8 @@ test('attach senza root avvisa una volta e setRoot avvia e ferma l\'observer', (
 
     ant.setRoot(null);
     assert.equal(observers[0].disconnected, true);
-    assert.deepEqual(ant.snapshot().items, [], 'contatori e righe calde ripartono');
-    assert.equal(antWarns(bee).length, 2, 'setRoot(null) è una scelta: nessun warn in più');
+    assert.deepEqual(ant.snapshot().items, [], 'counters and hot rows start over');
+    assert.equal(antWarns(bee).length, 2, 'setRoot(null) is a choice: no extra warn');
 
     const other = boxed({ id: 'other' });
     ant.setRoot(other);
@@ -337,18 +337,18 @@ test('attach senza root avvisa una volta e setRoot avvia e ferma l\'observer', (
 
     bee.setAdapterEnabled('ant', false);
     ant.setRoot(stage);
-    assert.equal(observers.length, 2, 'con il pulsante ANT spento setRoot non riavvia nulla');
+    assert.equal(observers.length, 2, 'with the ANT button off setRoot restarts nothing');
     bee.setAdapterEnabled('ant', true);
     assert.equal(observers.length, 3);
     assert.equal(observers[2].target, stage);
 
     ant.detach();
     ant.setRoot(other);
-    assert.equal(observers.length, 3, 'da staccato nessun observer');
+    assert.equal(observers.length, 3, 'no observer while detached');
     bee.destroy();
 });
 
-test('senza MutationObserver o con observe() che lancia: un warn chiaro, nessun "Watching"', () => {
+test('without MutationObserver or with a throwing observe(): one clear warn, no "Watching"', () => {
     delete globalThis.MutationObserver;
     const bee = makeCore();
     const ant = new AntAdapter(bee, { root: boxed({ id: 'stage' }) });

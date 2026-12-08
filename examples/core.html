@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -75,27 +75,27 @@
     <main>
         <h1>BeeLadybug Core</h1>
         <p class="lede">
-            Sandbox senza adapter Canvas. Tre sorgenti fittizie parlano solo con
+            Sandbox without the Canvas adapter. Three fake sources talk only through
             <code>sendData(type, payload)</code>.
             Demo hitbox: <a href="../index.html">CanvasAdapter</a> ·
             <a href="./dom.html">WebDOMAdapter</a> ·
             <a href="./python.html">PythonBridge</a>.
         </p>
         <div class="host">
-            <div class="host-label">HOST WORLD · ascolta sys/freeze del Core</div>
+            <div class="host-label">HOST WORLD · listens to the Core's sys/freeze</div>
             <span class="pulse" id="pulse"></span>
             <span class="host-meta" id="host-meta">RUN</span>
         </div>
         <div class="row">
-            <button id="inject-fps" type="button">Inietta FPS</button>
-            <button id="inject-log" type="button">Inietta log</button>
-            <button id="inject-error" type="button">Inietta errore AI</button>
-            <button id="clear-logs" type="button">Pulisci console</button>
+            <button id="inject-fps" type="button">Inject FPS</button>
+            <button id="inject-log" type="button">Inject log</button>
+            <button id="inject-error" type="button">Inject AI error</button>
+            <button id="clear-logs" type="button">Clear console</button>
             <button id="export-report" type="button">Export report</button>
         </div>
         <p class="hint">
             <kbd>F2</kbd> overlay · <kbd>F3</kbd> slow · <kbd>F4</kbd> freeze · <kbd>F8</kbd> export.
-            Oggetto globale: <code>window.bee</code>
+            Global object: <code>window.bee</code>
         </p>
     </main>
     <script type="module" src="./core-sandbox.js"></script>

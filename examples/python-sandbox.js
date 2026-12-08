@@ -18,7 +18,7 @@ bee.registerAssistant({
         const errors = snapshot.logs.filter((line) => line.level === 'error').length;
         const last = snapshot.history?.last;
         return Promise.resolve(
-            `Mock AI: ${errors} error(i), metric ${snapshot.history?.name ?? 'n/a'} last=${last ?? 'n/a'}. Sostituisci complete() con il tuo modello.`
+            `Mock AI: ${errors} error(s), metric ${snapshot.history?.name ?? 'n/a'} last=${last ?? 'n/a'}. Replace complete() with your own model.`
         );
     }
 });

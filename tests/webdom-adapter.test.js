@@ -89,7 +89,7 @@ afterEach(() => {
     else delete globalThis.getComputedStyle;
 });
 
-test('snapshot registra box, problemi e mutazioni e salta il rumore', () => {
+test('snapshot records boxes, issues and mutations and skips the noise', () => {
     installStyles();
     const observers = installFakeMutationObserver();
     const bee = makeCore();
@@ -178,7 +178,7 @@ test('snapshot registra box, problemi e mutazioni e salta il rumore', () => {
     bee.destroy();
 });
 
-test('il pulsante DOM ferma la telemetria e lo snapshot resta disponibile', () => {
+test('the DOM button stops telemetry and the snapshot stays available', () => {
     installStyles();
     const bee = makeCore();
     const card = makeNode({ id: 'card', classList: ['card'] });
@@ -211,7 +211,7 @@ test('il pulsante DOM ferma la telemetria e lo snapshot resta disponibile', () =
     bee.destroy();
 });
 
-test('lo snapshot tiene al massimo 40 righe di problemi', () => {
+test('the snapshot keeps at most 40 issue rows', () => {
     installStyles();
     const bee = makeCore();
     const nodes = [];
@@ -310,7 +310,7 @@ function installFakeDom(size = { w: 800, h: 600 }) {
     };
 }
 
-test('setRoot attiva l\'observer partito senza root, lo ricicla e lo spegne con null', () => {
+test('setRoot starts the observer created without a root, reuses it and stops it with null', () => {
     installStyles();
     const observers = installFakeMutationObserver();
     const bee = makeCore();
@@ -328,14 +328,14 @@ test('setRoot attiva l\'observer partito senza root, lo ricicla e lo spegne con 
     adapter.hover = inside;
     const second = makeNode({ id: 'second', contains: (node) => node === inside });
     adapter.setRoot(second);
-    assert.equal(observers.length, 1, 'stesso observer, nessun duplicato');
+    assert.equal(observers.length, 1, 'same observer, no duplicate');
     assert.equal(observers[0].disconnects, 1);
     assert.deepEqual(observers[0].targets, [first, second]);
-    assert.equal(adapter.hover, inside, 'hover dentro il nuovo root resta');
+    assert.equal(adapter.hover, inside, 'hover inside the new root stays');
 
     adapter.hover = outside;
     adapter.setRoot(second);
-    assert.equal(adapter.hover, null, 'hover fuori dal nuovo root si azzera');
+    assert.equal(adapter.hover, null, 'hover outside the new root is cleared');
 
     adapter.hover = inside;
     adapter.setRoot(null);
@@ -344,16 +344,16 @@ test('setRoot attiva l\'observer partito senza root, lo ricicla e lo spegne con 
     observers[0].emit([{ type: 'attributes', target: first }]);
 
     adapter.setRoot(first);
-    assert.equal(observers.length, 2, 'dopo null serve un observer nuovo');
+    assert.equal(observers.length, 2, 'after null a new observer is needed');
     assert.deepEqual(observers[1].targets, [first]);
 
     adapter.detach();
     adapter.setRoot(second);
-    assert.equal(observers.length, 2, 'da staccato nessun observer');
+    assert.equal(observers.length, 2, 'no observer while detached');
     bee.destroy();
 });
 
-test('con adapter disabilitato le mutazioni non emettono warn né metric', async () => {
+test('with the adapter disabled, mutations emit no warn or metric', async () => {
     installStyles();
     const observers = installFakeMutationObserver();
     const bee = makeCore();
@@ -368,7 +368,7 @@ test('con adapter disabilitato le mutazioni non emettono warn né metric', async
     observers[0].emit([rec]);
     bee.setAdapterEnabled('dom', false);
     await delay(260);
-    assert.equal(warns.seen.length, 0, 'il timer in coda viene annullato');
+    assert.equal(warns.seen.length, 0, 'the queued timer is cancelled');
     assert.equal(metrics.seen.filter((p) => p.payload.name === 'mutations').length, 0);
     assert.equal(adapter.snapshot().items.find((item) => item.rule === 'mutations').value, '+0 -0 attr 0');
 
@@ -389,7 +389,7 @@ test('con adapter disabilitato le mutazioni non emettono warn né metric', async
     bee.destroy();
 });
 
-test('detach azzera hover, fps e contatori: un nuovo attach riparte pulito', async () => {
+test('detach resets hover, fps and counters: a new attach starts clean', async () => {
     installStyles();
     const observers = installFakeMutationObserver();
     const bee = makeCore();
@@ -415,11 +415,11 @@ test('detach azzera hover, fps e contatori: un nuovo attach riparte pulito', asy
     const fps = collect(bee, 'fps');
     adapter.attach();
     assert.equal(adapter.snapshot().items.find((item) => item.rule === 'mutations').value, '+0 -0 attr 0');
-    assert.equal(adapter.snapshot().items.some((item) => item.rule === 'box'), false, 'nessun hover vecchio');
+    assert.equal(adapter.snapshot().items.some((item) => item.rule === 'box'), false, 'no stale hover');
 
     adapter.pump();
-    assert.equal(fps.seen.length, 0, 'il primo pump dopo attach non ha fps');
-    assert.deepEqual(stateValues(states.seen, 'hover'), [], 'nessun reset hover fantasma');
+    assert.equal(fps.seen.length, 0, 'the first pump after attach has no fps');
+    assert.deepEqual(stateValues(states.seen, 'hover'), [], 'no phantom hover reset');
 
     states.off();
     fps.off();
@@ -427,7 +427,7 @@ test('detach azzera hover, fps e contatori: un nuovo attach riparte pulito', asy
     bee.destroy();
 });
 
-test('quando hover passa a null anche lo state display torna a —', () => {
+test('when hover goes to null the display state also goes back to —', () => {
     installStyles();
     const bee = makeCore();
     const hero = makeNode({ id: 'hero', styleMap: { display: 'flex' } });
@@ -447,14 +447,14 @@ test('quando hover passa a null anche lo state display torna a —', () => {
     assert.deepEqual(stateValues(states.seen, 'box'), ['100×40', '—']);
 
     adapter.pump();
-    assert.deepEqual(stateValues(states.seen, 'display'), ['flex', '—'], 'il reset esce una volta sola');
+    assert.deepEqual(stateValues(states.seen, 'display'), ['flex', '—'], 'the reset is emitted only once');
 
     states.off();
     adapter.detach();
     bee.destroy();
 });
 
-test('l\'overlay DOM resta trasparente anche se la pagina colora tutti i canvas', () => {
+test('the DOM overlay stays transparent even if the page colors every canvas', () => {
     installStyles();
     const fake = installFakeDom();
     const bee = makeCore();
@@ -477,7 +477,7 @@ test('l\'overlay DOM resta trasparente anche se la pagina colora tutti i canvas'
     }
 });
 
-test('syncOverlay assegna bitmap e stile solo quando cambiano', () => {
+test('syncOverlay assigns bitmap and style only when they change', () => {
     installStyles();
     const fake = installFakeDom();
     const bee = makeCore();
@@ -498,7 +498,7 @@ test('syncOverlay assegna bitmap e stile solo quando cambiano', () => {
             [canvas.writes.bitmapW, canvas.writes.bitmapH, canvas.writes.width, canvas.writes.height, canvas.writes.display],
             [1, 1, 1, 1, 1]
         );
-        assert.equal(canvas.ctx.clears, 3, 'clearRect resta in ogni frame');
+        assert.equal(canvas.ctx.clears, 3, 'clearRect stays in every frame');
 
         globalThis.window.innerWidth = 1024;
         adapter.pump();
@@ -523,7 +523,7 @@ test('syncOverlay assegna bitmap e stile solo quando cambiano', () => {
     }
 });
 
-test('domNoiseQuiet è esportata dall\'indice e segue la regola F6/F3', () => {
+test('domNoiseQuiet is exported from the index and follows the F6/F3 rule', () => {
     assert.equal(typeof domNoiseQuiet, 'function');
     assert.equal(domNoiseQuiet(false, false, 1), false);
     assert.equal(domNoiseQuiet(true, false, 1), true);
@@ -531,7 +531,7 @@ test('domNoiseQuiet è esportata dall\'indice e segue la regola F6/F3', () => {
     assert.equal(domNoiseQuiet(true, true, 0.25), true);
 });
 
-test('un img lazy non ancora caricato non è collapsed content', () => {
+test('a lazy img not loaded yet is not collapsed content', () => {
     installStyles();
     installFakeMutationObserver();
     const bee = makeCore();

@@ -13,7 +13,7 @@ function makeCore() {
     });
 }
 
-test('CSSAdapter si registra spento, con hotkey F6, senza caccia attiva', () => {
+test('CSSAdapter registers off, with hotkey F6, with no active hunt', () => {
     const bee = makeCore();
     const css = new CSSAdapter(bee);
     css.attach();
@@ -28,7 +28,7 @@ test('CSSAdapter si registra spento, con hotkey F6, senza caccia attiva', () => 
     bee.destroy();
 });
 
-test('keepOverflowCauses tiene il discendente che sfora della stessa quantità', () => {
+test('keepOverflowCauses keeps the descendant that overflows by the same amount', () => {
     const child = {};
     const parent = { contains(node) { return node === child; } };
     const kept = keepOverflowCauses([
@@ -38,7 +38,7 @@ test('keepOverflowCauses tiene il discendente che sfora della stessa quantità',
     assert.deepEqual(kept.map((item) => item.el), [child]);
 });
 
-test('keepOverflowCauses tiene il box spostato se la larghezza ci sta e nessun figlio sfora', () => {
+test('keepOverflowCauses keeps the shifted box if its width fits and no child overflows', () => {
     const el = { contains() { return false; } };
     const kept = keepOverflowCauses([
         { el, left: 40, right: 0, width: 200, view: 800, score: 40 }
@@ -46,7 +46,7 @@ test('keepOverflowCauses tiene il box spostato se la larghezza ci sta e nessun f
     assert.equal(kept.length, 1);
 });
 
-test('keepOverflowCauses salta il box che ci sta se a uscire è il figlio', () => {
+test('keepOverflowCauses skips the box that fits when the child is what overflows', () => {
     const child = {};
     const parent = { contains(node) { return node === child; } };
     const kept = keepOverflowCauses([
@@ -56,7 +56,7 @@ test('keepOverflowCauses salta il box che ci sta se a uscire è il figlio', () =
     assert.deepEqual(kept.map((item) => item.el), [child]);
 });
 
-test('groupIssues conta i duplicati e ordina per gravità', () => {
+test('groupIssues counts duplicates and sorts by severity', () => {
     const groups = groupIssues([
         { selector: 'img', kind: 'distorted image', rank: 3, score: 10, level: 'error' },
         { selector: 'h1', kind: '!important h1 { color: red }', rank: 4, score: 5, level: 'warn' },
@@ -74,7 +74,7 @@ test('groupIssues conta i duplicati e ordina per gravità', () => {
     ]);
 });
 
-test('lo stesso selettore e lo stesso overflow diventano una riga con il conteggio', () => {
+test('the same selector and the same overflow become one row with the count', () => {
     const targets = [];
     for (let i = 0; i < 40; i++) targets.push({ text: 'img.game-card__cover', el: { id: i } });
     assert.equal(
@@ -87,7 +87,7 @@ test('lo stesso selettore e lo stesso overflow diventano una riga con il contegg
     );
 });
 
-test('i lati !important della stessa regola diventano lo shorthand', () => {
+test('the !important sides of the same rule become the shorthand', () => {
     assert.deepEqual(collapseImportantProps([
         { property: 'margin-top', value: '0px' },
         { property: 'margin-right', value: '0px' },
@@ -151,7 +151,7 @@ test('i lati !important della stessa regola diventano lo shorthand', () => {
     ]);
 });
 
-test('isDistortedImage confronta il file con il box disegnato, non con gli attributi', () => {
+test('isDistortedImage compares the file with the drawn box, not with the attributes', () => {
     const naturalW = 800;
     const naturalH = 600;
     const renderedW = 640;
@@ -164,7 +164,7 @@ test('isDistortedImage confronta il file con il box disegnato, non con gli attri
     assert.equal(isDistortedImage(naturalW, naturalH, 421, 300, 'fill'), true);
 });
 
-test('rememberIssue scrive un problema per elemento solo ogni 5 secondi', () => {
+test('rememberIssue writes an issue per element only every 5 seconds', () => {
     const seen = new Map();
     assert.equal(rememberIssue(seen, 'img.widget\0distorted image', 1000, 5000), true);
     assert.equal(rememberIssue(seen, 'img.widget\0distorted image', 5999, 5000), false);
@@ -172,7 +172,7 @@ test('rememberIssue scrive un problema per elemento solo ogni 5 secondi', () => 
     assert.equal(rememberIssue(seen, 'button\0click blocked by div', 1000, 5000), true);
 });
 
-test('pushStickyIssue tiene 10 avvisi, il più recente in cima', () => {
+test('pushStickyIssue keeps 10 warnings, the newest on top', () => {
     let list = [];
     for (let i = 1; i <= 12; i++) list = pushStickyIssue(list, { text: `issue ${i}` }, 10);
     assert.equal(list.length, 10);
@@ -183,14 +183,14 @@ test('pushStickyIssue tiene 10 avvisi, il più recente in cima', () => {
     assert.equal(list.filter((item) => item.text === 'issue 5').length, 1);
 });
 
-test('domNoiseQuiet tace hover e mutate attr con F6 acceso, salvo F3 SLOW', () => {
+test('domNoiseQuiet mutes hover and mutate attr with F6 on, unless F3 SLOW is on', () => {
     assert.equal(domNoiseQuiet(true, false, 1), true);
     assert.equal(domNoiseQuiet(true, true, 0.25), true);
     assert.equal(domNoiseQuiet(true, false, 0.25), false);
     assert.equal(domNoiseQuiet(false, false, 1), false);
 });
 
-test('addCause raggruppa un blocco click in una sola riga', () => {
+test('addCause groups a click blocker into a single row', () => {
     let list = [];
     for (let i = 0; i < 10; i++) {
         list = addCause(list, {
@@ -205,7 +205,7 @@ test('addCause raggruppa un blocco click in una sola riga', () => {
     assert.equal(describeCause('unreadable sheet: https://cdn.example/a.css', 'button'), null);
 });
 
-test('stackingReasons riconosce transform, opacity, filter, z-index e will-change', () => {
+test('stackingReasons recognizes transform, opacity, filter, z-index and will-change', () => {
     assert.deepEqual(stackingReasons({
         transform: 'matrix(1, 0, 0, 1, 0, 0)',
         opacity: '1',
@@ -232,7 +232,7 @@ test('stackingReasons riconosce transform, opacity, filter, z-index e will-chang
     }), { bugs: [], hint: '' });
 });
 
-test('formatCause raggruppa i figli chiusi in uno stacking context', () => {
+test('formatCause groups the children trapped in a stacking context', () => {
     let list = [];
     for (const name of ['span.b1', 'span.b2', 'span.b3']) {
         list = addCause(list, {
@@ -259,7 +259,7 @@ test('formatCause raggruppa i figli chiusi in uno stacking context', () => {
     );
 });
 
-test('snapshot gira con la hunt spenta e salta nascosti e admin', () => {
+test('snapshot runs with the hunt off and skips hidden and admin nodes', () => {
     const previousDocument = globalThis.document;
     const previousStyle = globalThis.getComputedStyle;
     const previousWindow = globalThis.window;
@@ -412,7 +412,7 @@ test('snapshot gira con la hunt spenta e salta nascosti e admin', () => {
     }
 });
 
-test('un font dentro un link non è il blocco dei click del genitore', () => {
+test('a font inside a link is not the click blocker of its parent', () => {
     const previousDocument = globalThis.document;
     const previousStyle = globalThis.getComputedStyle;
     const previousWindow = globalThis.window;
@@ -669,7 +669,7 @@ function worded(id, text, color) {
     return el;
 }
 
-test('Ctrl, Meta, Alt e overlay nascosto non attivano scan e pin', () => {
+test('Ctrl, Meta, Alt and a hidden overlay do not trigger scan or pin', () => {
     const card = box('DIV', 'card', { left: 10, top: 10, width: 100, height: 40, right: 110, bottom: 50 });
     const dom = installCssDom({ nodes: [card], stack: [card], hit: () => card });
     const bee = makeCore();
@@ -687,7 +687,7 @@ test('Ctrl, Meta, Alt e overlay nascosto non attivano scan e pin', () => {
         for (const [code, extra] of [['KeyS', { ctrlKey: true }], ['KeyS', { metaKey: true }], ['KeyP', { altKey: true }], ['KeyP', { ctrlKey: true }]]) {
             const event = dom.key(code, extra);
             dom.fire('keydown', event);
-            assert.equal(event.prevented, false, `${code} ${JSON.stringify(extra)} resta al browser`);
+            assert.equal(event.prevented, false, `${code} ${JSON.stringify(extra)} stays with the browser`);
         }
         assert.deepEqual(valuesOf(states.seen, 'css.scan'), []);
         assert.deepEqual(valuesOf(states.seen, 'css.pin'), []);
@@ -702,14 +702,14 @@ test('Ctrl, Meta, Alt e overlay nascosto non attivano scan e pin', () => {
         assert.deepEqual(valuesOf(states.seen, 'css.pin'), ['div#card']);
 
         bee.hide();
-        assert.equal(dom.created[0].style.display, 'none', 'il box segue il nascondi del core');
+        assert.equal(dom.created[0].style.display, 'none', 'the box follows the core hide');
         assert.equal(dom.created[1].style.display, 'none');
         const hiddenScan = dom.key('KeyS');
         dom.fire('keydown', hiddenScan);
         assert.equal(hiddenScan.prevented, false);
         assert.deepEqual(valuesOf(states.seen, 'css.scan'), ['0']);
         dom.fire('mousemove', { clientX: 30, clientY: 30 });
-        assert.equal(dom.pending(), 0, 'nessuna ispezione con overlay nascosto');
+        assert.equal(dom.pending(), 0, 'no inspection with the overlay hidden');
 
         bee.show();
         assert.equal(dom.created[0].style.display, 'block');
@@ -724,7 +724,7 @@ test('Ctrl, Meta, Alt e overlay nascosto non attivano scan e pin', () => {
     }
 });
 
-test('nessuna ispezione a (0,0) prima del primo mousemove e touchesSheet guarda solo i nodi toccati', () => {
+test('no inspection at (0,0) before the first mousemove, and touchesSheet looks only at touched nodes', () => {
     const card = box('DIV', 'card', { left: 10, top: 10, width: 100, height: 40, right: 110, bottom: 50 });
     const dom = installCssDom({ nodes: [card], stack: [card], hit: () => card });
     const bee = makeCore();
@@ -734,17 +734,17 @@ test('nessuna ispezione a (0,0) prima del primo mousemove e touchesSheet guarda 
         bee.setAdapterEnabled('css', true);
         const sheetRecord = [{ type: 'attributes', target: { nodeName: 'LINK' } }];
         dom.observers[0].cb(sheetRecord);
-        assert.equal(dom.pending(), 0, 'mutazione dei fogli prima del mouse');
+        assert.equal(dom.pending(), 0, 'sheet mutation before the mouse');
 
         dom.fire('mousemove', { clientX: 20, clientY: 20 });
         dom.flush();
         const container = {
             nodeName: 'BODY',
             nodeType: 1,
-            querySelector() { throw new Error('il sottoalbero del target non va ispezionato'); }
+            querySelector() { throw new Error('the target subtree must not be inspected'); }
         };
         dom.observers[0].cb([{ type: 'childList', target: container, addedNodes: [], removedNodes: [] }]);
-        assert.equal(dom.pending(), 0, 'una mutazione dentro il body non invalida i fogli');
+        assert.equal(dom.pending(), 0, 'a mutation inside the body does not invalidate the sheets');
 
         dom.observers[0].cb([{
             type: 'childList',
@@ -752,23 +752,23 @@ test('nessuna ispezione a (0,0) prima del primo mousemove e touchesSheet guarda 
             addedNodes: [{ nodeType: 1, nodeName: 'STYLE' }],
             removedNodes: []
         }]);
-        assert.equal(dom.pending(), 1, 'un <style> aggiunto invalida i fogli');
+        assert.equal(dom.pending(), 1, 'an added <style> invalidates the sheets');
         dom.flush();
         dom.observers[0].cb([{ type: 'childList', target: { nodeName: 'STYLE', nodeType: 1 }, addedNodes: [], removedNodes: [] }]);
-        assert.equal(dom.pending(), 1, 'nuovo testo dentro un <style>');
+        assert.equal(dom.pending(), 1, 'new text inside a <style>');
         dom.flush();
 
         bee.setAdapterEnabled('css', false);
         bee.setAdapterEnabled('css', true);
         dom.observers[1].cb(sheetRecord);
-        assert.equal(dom.pending(), 0, 'il flag del puntatore si azzera con la caccia spenta');
+        assert.equal(dom.pending(), 0, 'the pointer flag resets when the hunt is off');
     } finally {
         dom.restore();
         bee.destroy();
     }
 });
 
-test('scan salta #wpadminbar, nodi nascosti e blocchi della barra admin', () => {
+test('scan skips #wpadminbar, hidden nodes and admin bar blocks', () => {
     const pull = box('DIV', 'pull', RECT, { marginLeft: '-8px' });
     const admin = box('DIV', 'wpadminbar', { left: 0, top: 0, width: 800, height: 30, right: 800, bottom: 30 });
     const toolbar = box('A', 'toolbar', { left: 300, top: 100, width: 40, height: 20, right: 340, bottom: 120 }, { marginLeft: '-8px' });
@@ -803,7 +803,7 @@ test('scan salta #wpadminbar, nodi nascosti e blocchi della barra admin', () => 
     }
 });
 
-test('un colore in sintassi moderna non è testo invisibile, un colore trasparente sì', () => {
+test('a modern-syntax color is not invisible text, a transparent color is', () => {
     const nodes = [
         worded('oklch', 'Hi', 'oklch(0.7 0.15 180)'),
         worded('lab', 'Hi', 'lab(50% 40 59.5)'),
@@ -828,7 +828,7 @@ test('un colore in sintassi moderna non è testo invisibile, un colore trasparen
     }
 });
 
-test('fogli disabilitati o con media inattiva non entrano tra le !important', () => {
+test('disabled sheets or sheets with inactive media do not enter the !important list', () => {
     const hot = box('DIV', 'hot', RECT);
     hot.matches = (selector) => selector === '.hot';
     hot.classList = ['hot'];
@@ -861,7 +861,7 @@ test('fogli disabilitati o con media inattiva non entrano tra le !important', ()
     }
 });
 
-test('lo shorthand !important resta completo nell\'export e un altro foglio resta a parte', () => {
+test('the !important shorthand stays complete in the export and another sheet stays separate', () => {
     const hot = box('DIV', 'hot', RECT);
     hot.matches = (selector) => selector === '.hot';
     hot.classList = ['hot'];
@@ -911,7 +911,7 @@ test('lo shorthand !important resta completo nell\'export e un altro foglio rest
     }
 });
 
-test('snapshot tiene gli errori anche con molte cause will-change', () => {
+test('snapshot keeps errors even with many will-change causes', () => {
     const hero = box('DIV', 'hero', RECT, { transform: 'translateZ(0)' });
     const trapped = box('SPAN', 'trapped', { left: 400, top: 400, width: 20, height: 16, right: 420, bottom: 416 }, { zIndex: '3' });
     trapped.parentElement = hero;
@@ -932,7 +932,7 @@ test('snapshot tiene gli errori anche con molte cause will-change', () => {
     css.attach();
     try {
         const items = css.snapshot().items;
-        assert.equal(items.length, 80, 'taglio finale a MAX_SNAPSHOT');
+        assert.equal(items.length, 80, 'final cut at MAX_SNAPSHOT');
         assert.equal(items[0].rule, 'stacking context');
         assert.equal(items[0].severity, 'error');
         assert.equal(items.filter((item) => item.rule === 'will-change').length, 78);
@@ -942,7 +942,7 @@ test('snapshot tiene gli errori anche con molte cause will-change', () => {
     }
 });
 
-test('disable azzera css.target, css.hits e css.pin', () => {
+test('disable resets css.target, css.hits and css.pin', () => {
     const card = box('DIV', 'card', { left: 10, top: 10, width: 100, height: 40, right: 110, bottom: 50 });
     const dom = installCssDom({ nodes: [card], stack: [card], hit: () => card });
     const bee = makeCore();
@@ -970,7 +970,7 @@ test('disable azzera css.target, css.hits e css.pin', () => {
     }
 });
 
-test('hover su nulla riporta css.hits a 0 e cssPath fa escape di id e classi', () => {
+test('hover over nothing sets css.hits back to 0 and cssPath escapes ids and classes', () => {
     const odd = box('DIV', 'x:y', RECT, { marginLeft: '-8px' });
     const klass = box('SPAN', '', RECT, { marginLeft: '-8px' });
     klass.classList = ['a.b', 'c d', 'third'];
@@ -1002,7 +1002,7 @@ test('hover su nulla riporta css.hits a 0 e cssPath fa escape di id e classi', (
     }
 });
 
-test('WebDOMAdapter non sceglie i box della caccia CSS come hover', () => {
+test('WebDOMAdapter does not pick the CSS hunt boxes as hover', () => {
     const chrome = box('DIV', 'chrome', RECT);
     chrome.hasAttribute = (name) => name === 'data-bee-ladybug-css';
     const card = box('DIV', 'card', RECT);
@@ -1021,7 +1021,7 @@ test('WebDOMAdapter non sceglie i box della caccia CSS come hover', () => {
     }
 });
 
-test('una regola !important con i longhand del bordo è una sola riga info', () => {
+test('an !important rule with border longhands is a single info row', () => {
     const card = box('DIV', 'card', RECT);
     card.matches = (selector) => selector === '.card';
     const props = {};
@@ -1048,7 +1048,7 @@ test('una regola !important con i longhand del bordo è una sola riga info', () 
     }
 });
 
-test('lo stacking è info finché elementFromPoint non trova una copertura', () => {
+test('stacking is info until elementFromPoint finds a cover', () => {
     const hero = box('DIV', 'hero', RECT, { transform: 'translateZ(0)' });
     const other = box('DIV', 'other', RECT, { transform: 'translateZ(0)' });
     const open = box('SPAN', 'open', { left: 12, top: 12, width: 20, height: 16, right: 32, bottom: 28 }, { zIndex: '5' });
@@ -1073,7 +1073,7 @@ test('lo stacking è info finché elementFromPoint non trova una copertura', () 
     }
 });
 
-test('un click bloccato da un antenato non si segnala, un overlay esterno sì', () => {
+test('a click blocked by an ancestor is not reported, an outside overlay is', () => {
     const button = box('BUTTON', 'go', { left: 10, top: 10, width: 80, height: 30, right: 90, bottom: 40 });
     const icon = box('SPAN', 'icon', { left: 16, top: 14, width: 16, height: 16, right: 32, bottom: 30 });
     icon.parentElement = button;
@@ -1098,7 +1098,7 @@ test('un click bloccato da un antenato non si segnala, un overlay esterno sì', 
     }
 });
 
-test('sr-only, aria-hidden e uno scroller non producono margini o testo invisibile', () => {
+test('sr-only, aria-hidden and a scroller produce no margin or invisible-text rows', () => {
     const offscreen = { left: -40, top: 10, width: 80, height: 20, right: 40, bottom: 30 };
     const sr = box('SPAN', 'sr', offscreen, { width: '1px', height: '1px', clip: 'rect(0px, 0px, 0px, 0px)', marginLeft: '-1px', color: 'transparent' });
     sr.textContent = 'skip';
@@ -1128,7 +1128,7 @@ test('sr-only, aria-hidden e uno scroller non producono margini o testo invisibi
     }
 });
 
-test('un SVG o un banner cookie non generano click blocked', () => {
+test('an SVG or a cookie banner does not produce click blocked', () => {
     const play = box('BUTTON', 'play', { left: 10, top: 10, width: 80, height: 30, right: 90, bottom: 40 });
     const icon = box('PATH', 'icon', { left: 10, top: 10, width: 80, height: 30, right: 90, bottom: 40 });
     const accept = box('BUTTON', 'accept', { left: 200, top: 40, width: 80, height: 30, right: 280, bottom: 70 });

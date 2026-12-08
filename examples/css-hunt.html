@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -179,9 +179,9 @@
     <main>
         <h1>CSS hunt</h1>
         <p class="lede">
-            Sette casi messi apposta. Premi <kbd>F6</kbd>
-            (o il pulsante <code>F6 CSS</code> accanto a F3/F4), passa il mouse sui riquadri,
-            <kbd>P</kbd> per fermare il pannello e leggerlo, poi <kbd>S</kbd> per la scansione.
+            Seven planted cases. Press <kbd>F6</kbd>
+            (or the <code>F6 CSS</code> button next to F3/F4), hover the boxes,
+            press <kbd>P</kbd> to pin the panel and read it, then <kbd>S</kbd> to scan.
         </p>
         <div class="row">
             <button id="scan" type="button">Scan page</button>
@@ -189,43 +189,43 @@
         </div>
         <div class="bugs">
             <article>
-                <h2>1. Margine negativo</h2>
-                <p>Margine sinistro negativo e larghezza <code>100vw</code>: esce dal bordo destro del viewport.</p>
-                <div class="bleed">Card fuori schermo</div>
+                <h2>1. Negative margin</h2>
+                <p>Negative left margin and <code>100vw</code> width: it overflows the right edge of the viewport.</p>
+                <div class="bleed">Off-screen card</div>
             </article>
             <article>
-                <h2>2. Testo trasparente + !important</h2>
-                <p>Il bottone ha <code>color: transparent !important</code>. Il testo c'è, non si legge.</p>
-                <button class="ghost" type="button">Acquista ora</button>
+                <h2>2. Transparent text + !important</h2>
+                <p>The button has <code>color: transparent !important</code>. The text is there, but you cannot read it.</p>
+                <button class="ghost" type="button">Buy now</button>
             </article>
             <article>
                 <h2>3. Click blocker</h2>
-                <p>Un pannello assoluto copre «Paga». In basso a destra, <code>html::after</code> copre «Termini».</p>
+                <p>An absolute panel covers “Pay”. Bottom right, <code>html::after</code> covers “Terms”.</p>
                 <div class="pay-wrap">
-                    <button type="button">Paga</button>
+                    <button type="button">Pay</button>
                     <div class="click-blocker"></div>
                 </div>
             </article>
             <article>
-                <h2>4. Immagine stirata</h2>
-                <p>SVG quadrato disegnato 280×70 con <code>object-fit: fill</code>.</p>
-                <img class="stretched" alt="Banner stirato" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%233498db'/%3E%3Ccircle cx='50' cy='50' r='28' fill='%23ffd36a'/%3E%3C/svg%3E">
+                <h2>4. Stretched image</h2>
+                <p>Square SVG drawn at 280×70 with <code>object-fit: fill</code>.</p>
+                <img class="stretched" alt="Stretched banner" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%233498db'/%3E%3Ccircle cx='50' cy='50' r='28' fill='%23ffd36a'/%3E%3C/svg%3E">
             </article>
             <article>
-                <h2>5. Titolo nascosto sotto i 1600px</h2>
-                <p>In viewport stretta (o normale da laptop) il titolo ha lo stesso colore dello sfondo.</p>
-                <h3 class="mobile-heading">Solo mobile</h3>
+                <h2>5. Heading hidden below 1600px</h2>
+                <p>In a narrow viewport (or a normal laptop one) the heading has the same color as the background.</p>
+                <h3 class="mobile-heading">Mobile only</h3>
             </article>
             <article>
-                <h2>6. Widget immagine</h2>
-                <p>Come un widget Elementor: il file è 800×600 e gli attributi restano quelli. La colonna dà la larghezza, <code>height: 300px !important</code>, <code>object-fit</code> è il default <code>fill</code>.</p>
+                <h2>6. Image widget</h2>
+                <p>Like an Elementor widget: the file is 800×600 and the attributes stay the same. The column sets the width, <code>height: 300px !important</code>, <code>object-fit</code> is the default <code>fill</code>.</p>
                 <div class="widget-image">
-                    <img class="widget-img" width="800" height="600" alt="Foto widget" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600'%3E%3Crect width='800' height='600' fill='%233498db'/%3E%3Ccircle cx='400' cy='300' r='140' fill='%23ffd36a'/%3E%3C/svg%3E">
+                    <img class="widget-img" width="800" height="600" alt="Widget photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600'%3E%3Crect width='800' height='600' fill='%233498db'/%3E%3Ccircle cx='400' cy='300' r='140' fill='%23ffd36a'/%3E%3C/svg%3E">
                 </div>
             </article>
             <article>
                 <h2>7. Stacking context</h2>
-                <p><code>div.hero</code> ha <code>transform</code>: i tre badge con <code>z-index</code> restano chiusi lì dentro. <code>will-change: opacity</code> è solo un avviso grigio.</p>
+                <p><code>div.hero</code> has <code>transform</code>: the three badges with <code>z-index</code> stay trapped inside it. <code>will-change: opacity</code> is only a gray notice.</p>
                 <div class="hero">
                     <span class="b1">z 3</span>
                     <span class="b2">z 2</span>
@@ -243,7 +243,7 @@
             <a href="./core.html">Core</a>
         </p>
     </main>
-    <a class="terms" href="#terms">Termini</a>
+    <a class="terms" href="#terms">Terms</a>
     <script type="module" src="./css-hunt.js"></script>
 </body>
 </html>

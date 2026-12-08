@@ -8,7 +8,7 @@ const STATE_KEY = '__BEE_LADYBUG_EXTENSION__';
 const HOST_TAG = 'bee-ladybug-overlay';
 
 export const ENTITY_MESSAGE = 'bee-ladybug-entities';
-export const MISSING_ENTITIES = 'nessuna entità: il gioco deve esporre window.__BEE_ENTITIES__';
+export const MISSING_ENTITIES = 'no entities: the game must expose window.__BEE_ENTITIES__';
 const GAME_KEYS = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 
 /**

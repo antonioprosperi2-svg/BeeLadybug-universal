@@ -183,7 +183,7 @@ export class SpiderAdapter {
             });
             this.core.sendData('warn', {
                 source: this.source,
-                message: `Risorsa lenta: ${entry.name} (${Math.round(entry.duration)}ms)`
+                message: `Slow resource: ${entry.name} (${Math.round(entry.duration)}ms)`
             });
         }
     }
@@ -204,7 +204,7 @@ export class SpiderAdapter {
         this.#observerMissingLogged = true;
         this.core?.sendData('log', {
             source: this.source,
-            message: 'PerformanceObserver assente: long task e risorse lente non sono osservati.'
+            message: 'PerformanceObserver missing: long tasks and slow resources are not observed.'
         });
     }
 
@@ -213,7 +213,7 @@ export class SpiderAdapter {
         this.#longTaskMissingLogged = true;
         this.core?.sendData('log', {
             source: this.source,
-            message: 'Long task detection non disponibile in questo browser'
+            message: 'Long task detection not available in this browser'
         });
     }
 
@@ -222,7 +222,7 @@ export class SpiderAdapter {
         this.#resourceMissingLogged = true;
         this.core?.sendData('log', {
             source: this.source,
-            message: 'Rilevamento risorse lente non disponibile in questo browser'
+            message: 'Slow resource detection not available in this browser'
         });
     }
 }

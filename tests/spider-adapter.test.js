@@ -44,7 +44,7 @@ afterEach(() => {
     restorePerformanceObserver();
 });
 
-test('SpiderAdapter attach con PerformanceObserver nativo o assente non lancia', () => {
+test('SpiderAdapter attach with a native or missing PerformanceObserver does not throw', () => {
     const bee = makeCore();
     const spider = new SpiderAdapter(bee);
     spider.attach();
@@ -54,7 +54,7 @@ test('SpiderAdapter attach con PerformanceObserver nativo o assente non lancia',
     bee.destroy();
 });
 
-test('SpiderAdapter senza longtask logga una tantum e osserva le resource', () => {
+test('SpiderAdapter without longtask logs once and observes resources', () => {
     const observers = installFakePerformanceObserver(['resource']);
     const bee = makeCore();
     const spider = new SpiderAdapter(bee, { resourceThreshold: 500 });
@@ -75,7 +75,7 @@ test('SpiderAdapter senza longtask logga una tantum e osserva le resource', () =
     ]);
     const warn = bee.getLogs().find((packet) => packet.type === 'warn' && packet.source === 'spider');
     assert.ok(warn);
-    assert.match(String(warn.payload.message), /Risorsa lenta: https:\/\/cdn\.example\/slow\.js \(640ms\)/);
+    assert.match(String(warn.payload.message), /Slow resource: https:\/\/cdn\.example\/slow\.js \(640ms\)/);
 
     spider.detach();
     assert.equal(observers[0].disconnected, true);
@@ -83,7 +83,7 @@ test('SpiderAdapter senza longtask logga una tantum e osserva le resource', () =
     bee.destroy();
 });
 
-test('SpiderAdapter emette telemetry per longtask sopra soglia', () => {
+test('SpiderAdapter emits telemetry for long tasks above the threshold', () => {
     const observers = installFakePerformanceObserver(['longtask', 'resource']);
     const bee = makeCore();
     const seen = [];
@@ -94,7 +94,7 @@ test('SpiderAdapter emette telemetry per longtask sopra soglia', () => {
     spider.attach();
 
     const long = observers.find((obs) => obs.opts && obs.opts.entryTypes[0] === 'longtask');
-    assert.ok(long, 'atteso un observer longtask dal mock');
+    assert.ok(long, 'expected a longtask observer from the mock');
     long.emit([
         { duration: 20, attribution: [{ containerType: 'window' }] },
         { duration: 90, attribution: [{ containerType: 'iframe' }] }
@@ -111,7 +111,7 @@ test('SpiderAdapter emette telemetry per longtask sopra soglia', () => {
     bee.destroy();
 });
 
-test('snapshot tiene long task e risorse lente già viste', () => {
+test('snapshot keeps long tasks and slow resources already seen', () => {
     const observers = installFakePerformanceObserver(['longtask', 'resource']);
     const bee = makeCore();
     const spider = new SpiderAdapter(bee, { resourceThreshold: 500 });
@@ -160,7 +160,7 @@ function spiderMessages(bee) {
         .map((packet) => String(packet.payload.message));
 }
 
-test('PerformanceObserver assente manda un solo log e detach lo lascia riscrivere', () => {
+test('a missing PerformanceObserver sends one log and detach lets it log again', () => {
     delete globalThis.PerformanceObserver;
     const bee = makeCore();
     const spider = new SpiderAdapter(bee);
@@ -168,14 +168,14 @@ test('PerformanceObserver assente manda un solo log e detach lo lascia riscriver
     bee.setAdapterEnabled('spider', false);
     bee.setAdapterEnabled('spider', true);
     assert.deepEqual(spiderMessages(bee), [
-        'PerformanceObserver assente: long task e risorse lente non sono osservati.'
+        'PerformanceObserver missing: long tasks and slow resources are not observed.'
     ]);
     spider.detach();
     spider.attach();
     const messages = spiderMessages(bee);
     assert.deepEqual(messages, [
-        'PerformanceObserver assente: long task e risorse lente non sono osservati.',
-        'PerformanceObserver assente: long task e risorse lente non sono osservati.'
+        'PerformanceObserver missing: long tasks and slow resources are not observed.',
+        'PerformanceObserver missing: long tasks and slow resources are not observed.'
     ]);
     assert.equal(messages.some((text) => text.includes('Watching')), false);
     assert.equal(messages.some((text) => text.includes('Long task detection')), false);
@@ -184,7 +184,7 @@ test('PerformanceObserver assente manda un solo log e detach lo lascia riscriver
     bee.destroy();
 });
 
-test('observe() delle risorse che lancia logga una volta e osserva solo i long task', () => {
+test('a throwing resource observe() logs once and observes only long tasks', () => {
     const observers = [];
     function FakePerformanceObserver(cb) {
         this.cb = cb;
@@ -208,7 +208,7 @@ test('observe() delle risorse che lancia logga una volta e osserva solo i long t
     bee.setAdapterEnabled('spider', false);
     bee.setAdapterEnabled('spider', true);
     const messages = spiderMessages(bee);
-    assert.equal(messages.filter((text) => text === 'Rilevamento risorse lente non disponibile in questo browser').length, 1);
+    assert.equal(messages.filter((text) => text === 'Slow resource detection not available in this browser').length, 1);
     assert.equal(messages.includes('SpiderAdapter attached. Watching long tasks.'), true);
     assert.equal(messages.some((text) => text.includes('slow resources')), false);
     assert.equal(messages.some((text) => text.includes('Long task detection')), false);
@@ -216,7 +216,7 @@ test('observe() delle risorse che lancia logga una volta e osserva solo i long t
     bee.destroy();
 });
 
-test('detach azzera lo snapshot e un attach successivo può riscrivere il log', () => {
+test('detach clears the snapshot and a later attach can log again', () => {
     const observers = installFakePerformanceObserver(['resource']);
     const bee = makeCore();
     const spider = new SpiderAdapter(bee, { resourceThreshold: 500 });
@@ -235,7 +235,7 @@ test('detach azzera lo snapshot e un attach successivo può riscrivere il log', 
     bee.destroy();
 });
 
-test('il pulsante SPIDER spento conserva le righe e riacceso registra un evento nuovo', () => {
+test('the SPIDER button off keeps the rows and, back on, records a new event', () => {
     const observers = installFakePerformanceObserver(['longtask', 'resource']);
     const bee = makeCore();
     const spider = new SpiderAdapter(bee, { resourceThreshold: 500 });
@@ -259,7 +259,7 @@ test('il pulsante SPIDER spento conserva le righe e riacceso registra un evento 
     bee.destroy();
 });
 
-test('una duration non finita è ignorata e il telemetry di 90.4 esce 90', () => {
+test('a non-finite duration is ignored and a 90.4 telemetry comes out as 90', () => {
     const observers = installFakePerformanceObserver(['longtask', 'resource']);
     const bee = makeCore();
     const seen = [];
@@ -289,7 +289,7 @@ test('una duration non finita è ignorata e il telemetry di 90.4 esce 90', () =>
     assert.deepEqual(spider.snapshot().items.map((item) => item.value), ['90ms', '640ms']);
     const warns = bee.getLogs().filter((packet) => packet.type === 'warn' && packet.source === 'spider');
     assert.equal(warns.length, 1);
-    assert.match(String(warns[0].payload.message), /Risorsa lenta: https:\/\/cdn\.example\/slow\.js \(640ms\)/);
+    assert.match(String(warns[0].payload.message), /Slow resource: https:\/\/cdn\.example\/slow\.js \(640ms\)/);
     spider.detach();
     bee.destroy();
 });

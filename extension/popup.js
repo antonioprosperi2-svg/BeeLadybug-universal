@@ -1,4 +1,4 @@
-export const BLOCKED = 'Questa pagina non si può ispezionare (chrome://, Chrome Web Store o un\'altra pagina protetta). Aprilo su un sito normale.';
+export const BLOCKED = 'This page cannot be inspected (chrome://, the Chrome Web Store or another protected page). Open a regular website.';
 
 export function blockedUrl(url) {
     if (!url) return false;
@@ -21,7 +21,7 @@ export function blockedUrl(url) {
  */
 export async function onToggleClick(chromeApi, close) {
     const [tab] = await chromeApi.tabs.query({ active: true, currentWindow: true });
-    if (!tab || !tab.id) return 'Nessuna scheda attiva.';
+    if (!tab || !tab.id) return 'No active tab.';
     if (blockedUrl(tab.url)) return BLOCKED;
     await chromeApi.scripting.executeScript({
         target: { tabId: tab.id },

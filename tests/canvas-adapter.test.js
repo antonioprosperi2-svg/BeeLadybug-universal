@@ -39,10 +39,10 @@ before(() => {
 });
 
 afterEach(() => {
-    // ogni test distrugge la propria istanza
+    // each test destroys its own instance
 });
 
-test('autoPump è disattivo di default', () => {
+test('autoPump is off by default', () => {
     assert.equal(CANVAS_ADAPTER_DEFAULTS.autoPump, false);
     const bee = makeCore();
     const adapter = makeAdapter(bee);
@@ -50,7 +50,7 @@ test('autoPump è disattivo di default', () => {
     bee.destroy();
 });
 
-test('autoPump spinge fps e metriche senza pump() dell\'host', async () => {
+test('autoPump pushes fps and metrics without the host calling pump()', async () => {
     const bee = makeCore();
     const adapter = makeAdapter(bee, { autoPump: true });
     adapter.attach();
@@ -59,8 +59,8 @@ test('autoPump spinge fps e metriche senza pump() dell\'host', async () => {
 
     const fps = bee.getHistory('fps');
     const entities = bee.getHistory('entities');
-    assert.ok(fps.values.length > 0, 'attesi campioni fps da autoPump');
-    assert.ok(entities.values.length > 0, 'attesi campioni entities da autoPump');
+    assert.ok(fps.values.length > 0, 'expected fps samples from autoPump');
+    assert.ok(entities.values.length > 0, 'expected entities samples from autoPump');
     assert.equal(entities.last, 1);
 
     adapter.detach();
@@ -69,13 +69,13 @@ test('autoPump spinge fps e metriche senza pump() dell\'host', async () => {
     assert.equal(
         bee.getHistory('entities').values.length,
         afterDetach,
-        'autoPump deve fermarsi su detach()'
+        'autoPump must stop on detach()'
     );
 
     bee.destroy();
 });
 
-test('pump() manuale con autoPump attivo avvisa e non ricalcola', async () => {
+test('manual pump() with autoPump on warns and does not recompute', async () => {
     const bee = makeCore();
     const adapter = makeAdapter(bee, { autoPump: true });
     const metrics = [];
@@ -95,20 +95,20 @@ test('pump() manuale con autoPump attivo avvisa e non ricalcola', async () => {
         && packet.source === 'canvas'
         && String(packet.payload.message).includes('autoPump')
     ));
-    assert.ok(warn, 'atteso warn se pump() è chiamato a mano durante autoPump');
+    assert.ok(warn, 'expected a warn when pump() is called by hand during autoPump');
 
     adapter.pump();
     const warns = bee.getLogs().filter((packet) => (
         packet.type === 'warn' && String(packet.payload.message).includes('autoPump')
     ));
-    assert.equal(warns.length, 1, 'il warn manuale non deve floodare i log');
+    assert.equal(warns.length, 1, 'the manual warn must not flood the logs');
 
     off();
     adapter.detach();
     bee.destroy();
 });
 
-test('startAutoPump() dopo attach avvia il loop interno', async () => {
+test('startAutoPump() after attach starts the internal loop', async () => {
     const bee = makeCore();
     const adapter = makeAdapter(bee);
     adapter.attach();
@@ -123,7 +123,7 @@ test('startAutoPump() dopo attach avvia il loop interno', async () => {
     bee.destroy();
 });
 
-test('pump() manuale resta valido senza autoPump', () => {
+test('manual pump() stays valid without autoPump', () => {
     const bee = makeCore();
     const adapter = makeAdapter(bee);
     adapter.attach();
@@ -141,7 +141,7 @@ test('pump() manuale resta valido senza autoPump', () => {
     bee.destroy();
 });
 
-test('snapshot elenca hitbox, collisioni e fps e si registra sul core', () => {
+test('snapshot lists hitboxes, collisions and fps and registers on the core', () => {
     const bee = makeCore();
     const adapter = new CanvasAdapter(bee, {
         overlay: false,
@@ -188,7 +188,7 @@ test('snapshot elenca hitbox, collisioni e fps e si registra sul core', () => {
     bee.destroy();
 });
 
-test('il pulsante CANVAS ferma la telemetria e lo snapshot resta disponibile', () => {
+test('the CANVAS button stops telemetry and the snapshot stays available', () => {
     const bee = makeCore();
     const adapter = makeAdapter(bee);
     adapter.attach();
@@ -292,7 +292,7 @@ function messages(bee, type) {
         .map((packet) => String(packet.payload.message));
 }
 
-test('left collision usa il nome anche con id e con ":" nel nome', () => {
+test('left collision uses the name even with an id and with ":" in the name', () => {
     const bee = makeCore();
     const orc = { id: 5, name: 'orc:boss', x: 0, y: 0, width: 10, height: 10 };
     const wall = { id: 6, name: 'wall', x: 5, y: 0, width: 10, height: 10 };
@@ -313,7 +313,7 @@ test('left collision usa il nome anche con id e con ":" nel nome', () => {
     bee.destroy();
 });
 
-test('left collision ricorda il nome di un\'entità tolta dalla lista', () => {
+test('left collision remembers the name of an entity removed from the list', () => {
     const bee = makeCore();
     const hero = { id: 1, name: 'hero:a', x: 0, y: 0, width: 10, height: 10 };
     const gate = { id: 2, name: 'gate:b', x: 4, y: 0, width: 10, height: 10 };
@@ -331,7 +331,7 @@ test('left collision ricorda il nome di un\'entità tolta dalla lista', () => {
     bee.destroy();
 });
 
-test('senza canvas e con overlay attivo: un solo warn, nessun errore, telemetria viva', () => {
+test('without a canvas and with the overlay on: one warn, no error, telemetry alive', () => {
     const bee = makeCore();
     const fake = installFakeDocument();
     try {
@@ -347,7 +347,7 @@ test('senza canvas e con overlay attivo: un solo warn, nessun errore, telemetria
         assert.equal(warns.length, 1);
         assert.match(warns[0], /Pass \{ canvas \} or call setCanvas\(\)/);
         assert.equal(bee.getLogs().find((packet) => String(packet.payload.message).includes('no canvas')).source, 'canvas');
-        assert.equal(fake.created.length, 0, 'nessun canvas overlay creato');
+        assert.equal(fake.created.length, 0, 'no overlay canvas created');
         assert.equal(fake.body.children.length, 0);
         assert.equal(bee.getHistory('entities').last, 1);
         assert.ok(bee.getHistory('fps').values.length > 0);
@@ -359,7 +359,7 @@ test('senza canvas e con overlay attivo: un solo warn, nessun errore, telemetria
     }
 });
 
-test('l\'overlay resta trasparente anche se la pagina colora tutti i canvas', () => {
+test('the overlay stays transparent even if the page colors every canvas', () => {
     const bee = makeCore();
     const fake = installFakeDocument();
     try {
@@ -385,7 +385,7 @@ test('l\'overlay resta trasparente anche se la pagina colora tutti i canvas', ()
     }
 });
 
-test('overlay: si monta con il canvas, setCanvas(null) lo smonta, setCanvas lo rimonta', () => {
+test('overlay: mounts with the canvas, setCanvas(null) unmounts it, setCanvas mounts it again', () => {
     const bee = makeCore();
     const fake = installFakeDocument();
     try {
@@ -414,7 +414,7 @@ test('overlay: si monta con il canvas, setCanvas(null) lo smonta, setCanvas lo r
     }
 });
 
-test('syncOverlay assegna width/height solo se cambiano e segue resize e scroll', () => {
+test('syncOverlay assigns width/height only when they change and follows resize and scroll', () => {
     const bee = makeCore();
     const fake = installFakeDocument();
     try {
@@ -436,7 +436,7 @@ test('syncOverlay assegna width/height solo se cambiano e segue resize e scroll'
         adapter.pump();
         assert.equal(overlay.widthWrites, 1);
         assert.equal(overlay.heightWrites, 1);
-        assert.ok(overlay.getContext('2d').clears >= 3, 'clearRect resta nel disegno');
+        assert.ok(overlay.getContext('2d').clears >= 3, 'clearRect stays in the drawing');
 
         host.width = 800;
         host.rect = { left: 30, top: 40, width: 800, height: 360 };
@@ -453,7 +453,7 @@ test('syncOverlay assegna width/height solo se cambiano e segue resize e scroll'
     }
 });
 
-test('dopo detach() e nuovo attach() non escono left collision falsi', () => {
+test('after detach() and a new attach() no false left collision appears', () => {
     const bee = makeCore();
     const hero = { id: 1, name: 'hero', x: 0, y: 0, width: 10, height: 10 };
     const gate = { id: 2, name: 'gate', x: 4, y: 0, width: 10, height: 10 };
@@ -475,7 +475,7 @@ test('dopo detach() e nuovo attach() non escono left collision falsi', () => {
     bee.destroy();
 });
 
-test('stopAutoPump() ferma il loop e riabilita pump() manuale senza warn', async () => {
+test('stopAutoPump() stops the loop and re-enables manual pump() without warn', async () => {
     const bee = makeCore();
     const adapter = makeAdapter(bee, { autoPump: true });
     adapter.attach();
@@ -486,7 +486,7 @@ test('stopAutoPump() ferma il loop e riabilita pump() manuale senza warn', async
     assert.equal(adapter.autoPump, false);
     const stopped = bee.getHistory('entities').values.length;
     await delay(80);
-    assert.equal(bee.getHistory('entities').values.length, stopped, 'il loop interno deve fermarsi');
+    assert.equal(bee.getHistory('entities').values.length, stopped, 'the internal loop must stop');
 
     adapter.pump();
     assert.equal(bee.getHistory('entities').values.length, stopped + 1);

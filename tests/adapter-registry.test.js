@@ -11,7 +11,7 @@ function makeCore() {
     });
 }
 
-test('registerAdapter tiene hooks generici senza nomi hardcodati', () => {
+test('registerAdapter keeps generic hooks with no hardcoded names', () => {
     const bee = makeCore();
     const calls = [];
     bee.registerAdapter('probe', {
@@ -39,7 +39,7 @@ test('registerAdapter tiene hooks generici senza nomi hardcodati', () => {
     bee.destroy();
 });
 
-test('registerAdapter rifiuta hook incompleti', () => {
+test('registerAdapter rejects incomplete hooks', () => {
     const bee = makeCore();
     bee.registerAdapter('broken', { label: 'NOPE' });
     assert.equal(bee.getAdapters().length, 0);
@@ -49,7 +49,7 @@ test('registerAdapter rifiuta hook incompleti', () => {
     bee.destroy();
 });
 
-test('telemetry restano fuori dalla console e entrano nello history', () => {
+test('telemetry stays out of the console and goes into history', () => {
     const bee = makeCore();
     bee.sendData('telemetry', { source: 'probe', kind: 'longtask', duration: 80 });
     assert.equal(bee.getLogs().some((packet) => packet.type === 'telemetry'), false);

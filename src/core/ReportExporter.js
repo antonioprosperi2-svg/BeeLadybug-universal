@@ -471,7 +471,7 @@ function renderHtml(report) {
     <button type="button" class="count info" data-filter="info" aria-pressed="false"><b>${summary.info}</b>info</button>
     <button type="button" class="count ok" data-filter="ok" aria-pressed="false"><b>${summary.ok}</b>ok</button>
   </div>
-  <p><button type="button" class="info-toggle" id="show-info" aria-pressed="false">mostra info (${summary.info})</button></p>
+  <p><button type="button" class="info-toggle" id="show-info" aria-pressed="false">show info (${summary.info})</button></p>
   <h2>CORE · LOG</h2>
   ${renderLogTable(report.logs)}
   <h2>CORE · SERIES</h2>
@@ -622,7 +622,7 @@ function renderSelectorList(selectors) {
         seen.add(selector);
         unique.push(selector);
     }
-    const label = `${unique.length} elementi`;
+    const label = `${unique.length} elements`;
     const list = unique.map((selector) => `<li>${escapeHtml(selector)}</li>`).join('');
     return `<details><summary>${escapeHtml(label)}</summary><ul>${list}</ul></details>`;
 }

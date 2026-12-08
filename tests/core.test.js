@@ -31,21 +31,21 @@ before(() => {
 });
 
 afterEach(() => {
-    // ogni test distrugge la propria istanza
+    // each test destroys its own instance
 });
 
-test('F8 export dal core restituisce JSON in headless', () => {
+test('F8 export from the core returns JSON when headless', () => {
     assert.equal(CORE_DEFAULTS.exportKey, 'F8');
     const bee = makeCore();
     assert.equal(bee.exportKey, 'F8');
-    assert.equal(bee.version, '0.6.19');
+    assert.equal(bee.version, '0.6.20');
     const report = bee.exportReport('json');
-    assert.equal(report.version, '0.6.19');
+    assert.equal(report.version, '0.6.20');
     assert.equal(typeof bee.exportReport('html'), 'string');
     bee.destroy();
 });
 
-test('boot headless: versione, visibilità, log di avvio', () => {
+test('headless boot: version, visibility, startup log', () => {
     const bee = makeCore();
     const state = bee.getState();
     const logs = bee.getLogs();
@@ -60,7 +60,7 @@ test('boot headless: versione, visibilità, log di avvio', () => {
     bee.destroy();
 });
 
-test('sendData timbra wallTime, simTime e frame', () => {
+test('sendData stamps wallTime, simTime and frame', () => {
     const bee = makeCore();
     const before = Date.now();
     const packet = bee.sendData('log', { message: 'probe', source: 'test' });
@@ -80,7 +80,7 @@ test('sendData timbra wallTime, simTime e frame', () => {
     bee.destroy();
 });
 
-test('subscribe riceve i pacchetti e unsubscribe li ferma', () => {
+test('subscribe receives packets and unsubscribe stops them', () => {
     const bee = makeCore();
     const seen = [];
     const off = bee.subscribe((packet) => seen.push(packet));
@@ -96,7 +96,7 @@ test('subscribe riceve i pacchetti e unsubscribe li ferma', () => {
     bee.destroy();
 });
 
-test('freeze blocca il clock fittizio; sendData resta vivo', async () => {
+test('freeze stops the sim clock; sendData stays alive', async () => {
     const bee = makeCore();
     bee.start();
     await delay(80);
@@ -125,7 +125,7 @@ test('freeze blocca il clock fittizio; sendData resta vivo', async () => {
     bee.destroy();
 });
 
-test('registerAssistant aggiunge senza rubare il focus; setActiveAssistant cambia ask', async () => {
+test('registerAssistant adds without stealing focus; setActiveAssistant changes ask', async () => {
     const bee = makeCore();
     const called = [];
 
@@ -165,7 +165,7 @@ test('registerAssistant aggiunge senza rubare il focus; setActiveAssistant cambi
     bee.destroy();
 });
 
-test('setAssistant attiva senza cancellare gli altri provider', async () => {
+test('setAssistant activates without removing the other providers', async () => {
     const bee = makeCore();
     bee.registerAssistant({ name: 'keep', complete: () => 'keep' });
     bee.setAssistant({ name: 'now', complete: () => 'now' });
@@ -186,7 +186,7 @@ test('setAssistant attiva senza cancellare gli altri provider', async () => {
     bee.destroy();
 });
 
-test('clock headless senza requestAnimationFrame: avanza, freeze lo blocca, destroy lo ferma', async () => {
+test('headless clock without requestAnimationFrame: advances, freeze holds it, destroy stops it', async () => {
     const savedRaf = globalThis.requestAnimationFrame;
     const savedCancel = globalThis.cancelAnimationFrame;
     delete globalThis.requestAnimationFrame;
@@ -223,7 +223,7 @@ function seedChannels(bee) {
     bee.sendData('state', { key: 'mode', value: 'x', source: 'test' });
 }
 
-test('clear con stringa o channel cancella solo quel canale', () => {
+test('clear with a string or channel clears only that channel', () => {
     const bee = makeCore();
 
     seedChannels(bee);
@@ -268,7 +268,7 @@ test('clear con stringa o channel cancella solo quel canale', () => {
     bee.destroy();
 });
 
-test('metric accetta solo numeri finiti e stringhe numeriche', () => {
+test('metric accepts only finite numbers and numeric strings', () => {
     const bee = makeCore();
     for (const value of [null, '', '  ', [], true, false, 'abc', {}]) {
         bee.sendData('metric', { name: 'm', value, source: 'test' });
@@ -287,7 +287,7 @@ test('metric accetta solo numeri finiti e stringhe numeriche', () => {
     bee.destroy();
 });
 
-test('opzioni undefined o invalide tornano ai default', () => {
+test('undefined or invalid options fall back to the defaults', () => {
     const headless = { ui: false, mount: false, autoAttach: false, autoStart: false };
     for (const bad of [undefined, NaN, 0, 'abc', -3, 2.5]) {
         const bee = new BeeLadybugCore({ ...headless, maxLogs: bad, historySize: bad });
@@ -321,7 +321,7 @@ test('opzioni undefined o invalide tornano ai default', () => {
     bee.destroy();
 });
 
-test('destroy spegne solo gli adapter attivi e non lancia', () => {
+test('destroy disables only active adapters and does not throw', () => {
     const bee = makeCore();
     const calls = { on: 0, off: 0, boom: 0 };
     bee.registerAdapter('on', { enable() {}, disable() { calls.on++; } });
@@ -344,7 +344,7 @@ test('destroy spegne solo gli adapter attivi e non lancia', () => {
     assert.deepEqual(bee.getAdapters(), []);
 });
 
-test('il payload riusato non cambia le righe già nei log', () => {
+test('a reused payload does not change rows already in the log', () => {
     const bee = makeCore();
     const payload = { message: 'first', source: 'test' };
     bee.sendData('log', payload);
@@ -355,7 +355,7 @@ test('il payload riusato non cambia le righe già nei log', () => {
     bee.destroy();
 });
 
-test('formatSimTime arrotonda ai decimi prima di dividere', () => {
+test('formatSimTime rounds to tenths before splitting', () => {
     assert.equal(formatSimTime(0), '00:00.0');
     assert.equal(formatSimTime(59940), '00:59.9');
     assert.equal(formatSimTime(59960), '01:00.0');
@@ -363,7 +363,7 @@ test('formatSimTime arrotonda ai decimi prima di dividere', () => {
     assert.equal(formatSimTime(342300), '05:42.3');
 });
 
-test('registerAdapter con hooks null produce il warn', () => {
+test('registerAdapter with null hooks produces the warn', () => {
     const bee = makeCore();
     assert.doesNotThrow(() => bee.registerAdapter('x', null));
     const last = bee.getLogs().at(-1);
@@ -373,7 +373,7 @@ test('registerAdapter con hooks null produce il warn', () => {
     bee.destroy();
 });
 
-test('enable o disable che lanciano: stato invariato e riga error', () => {
+test('enable or disable that throws: state unchanged and an error row', () => {
     const bee = makeCore();
     bee.registerAdapter('bad', {
         enabled: false,
@@ -402,7 +402,7 @@ test('enable o disable che lanciano: stato invariato e riga error', () => {
     bee.destroy();
 });
 
-test('una UI che lancia in onPacket non rompe sendData', () => {
+test('a UI that throws in onPacket does not break sendData', () => {
     const bee = makeCore();
     bee.ui = /** @type {any} */ ({
         onPacket() { throw new Error('ui down'); },

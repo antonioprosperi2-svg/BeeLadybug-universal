@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -96,32 +96,32 @@
     <main>
         <h1>WebDOMAdapter</h1>
         <p class="lede">
-            Pagina HTML vera. L'adapter legge box model, nodo sotto il puntatore
-            e mutazioni. Il Core non sa che esiste il DOM.
+            A real HTML page. The adapter reads the box model, the node under the pointer
+            and mutations. The Core does not know the DOM exists.
             <span class="swatch hover"></span>hover
             <span class="swatch watch"></span>watch
             <span class="swatch margin"></span>margin
         </p>
         <div id="stage">
             <div class="toolbar">
-                <button id="add-card" type="button">Aggiungi card</button>
-                <button id="bump-cta" type="button">Allarga CTA</button>
-                <button id="burst-mutate" type="button">Burst mutazioni</button>
+                <button id="add-card" type="button">Add card</button>
+                <button id="bump-cta" type="button">Widen CTA</button>
+                <button id="burst-mutate" type="button">Mutation burst</button>
                 <button id="export-report" type="button">Export report</button>
             </div>
             <div id="cta">Call to action</div>
             <div class="grid" id="cards">
                 <article class="card">
                     <h2>Card 1</h2>
-                    <p>Passa il mouse qui. Dovresti vedere padding, content e label.</p>
+                    <p>Hover here. You should see padding, content and the label.</p>
                 </article>
                 <article class="card">
                     <h2>Card 2</h2>
-                    <p>Le card in watch hanno il bordo verde anche senza hover.</p>
+                    <p>Watched cards keep a green border even without hover.</p>
                 </article>
                 <article class="card">
                     <h2>Card 3</h2>
-                    <p>F4 congela il target: il highlight resta sul nodo precedente.</p>
+                    <p>F4 freezes the target: the highlight stays on the previous node.</p>
                 </article>
             </div>
         </div>
