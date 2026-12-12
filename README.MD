@@ -12,6 +12,7 @@
 [![size](https://img.shields.io/bundlephobia/minzip/bee-ladybug)](https://bundlephobia.com/package/bee-ladybug)
 [![Snyk](https://snyk.io/test/npm/bee-ladybug/badge.svg)](https://security.snyk.io/package/npm/bee-ladybug)
 
+🐝 Part of the [Bee Ecosystem](#-the-bee-ecosystem): BeeSchool · BeeEngine JS · BeeLadybug
 <p align="center">
   <img src="https://beeenginejs.com/wp-content/uploads/2026/10/beeladybug-logo-animato-ezgif.com-effects.gif" alt="BeeLadybug logo" width="900" />
 </p>
@@ -517,7 +518,8 @@ model. So the project starts over with two layers:
 The overlay is **not** drawn on the Canvas. It is an HTML panel in Shadow DOM:
 it works on top of a game, on top of a page, or on its own in a sandbox.
 
-### Folders
+### Foldersù
+
 
 ```
 bee-ladybug/
@@ -590,6 +592,23 @@ bee-ladybug/
 ├── README.md
 └── README.it.md
 ```
+## 🐝 The Bee Ecosystem
+
+A family of lightweight, open-source tools in pure JavaScript, to learn, build and debug on the web:
+
+```mermaid
+graph LR
+    A[🎓 BeeSchool<br/>Learn by breaking & fixing] -->|Build your first 2D game| B[🐝 BeeEngine JS<br/>2D game engine]
+    B -->|Inspect & debug| C[🐞 BeeLadybug<br/>DOM & CSS inspector]
+```
+
+| Project | What it does | Links |
+| :--- | :--- | :--- |
+| **🎓 BeeSchool** | Browser playground to learn HTML, CSS & JS by breaking and fixing code. | [Try it](https://antonioprosperi2-svg.github.io/BeeSchool/) · [Repo](https://github.com/antonioprosperi2-svg/BeeSchool) |
+| **🐝 BeeEngine JS** | Modular 2D game engine for HTML5 Canvas. | [Website](https://beeenginejs.com) · [Repo](https://github.com/antonioprosperi2-svg/BeeEngine-V2.5.0) |
+| **🐞 BeeLadybug** | DOM and CSS inspector, also as a WordPress plugin. | [WordPress.org](https://wordpress.org/plugins/beeladybug/) · [Docs](https://beeenginejs.com/ladybug/plugin/) · [Repo](https://github.com/antonioprosperi2-svg/beeladybug-wordpress) |
+
+> 💡 **Want to contribute?** Open an issue or pick a `good first issue` in any of the repos above. Ideas and PRs are welcome!
 
 ## How to contribute
 
