@@ -8,7 +8,7 @@
 [![download](https://img.shields.io/npm/dm/bee-ladybug)](https://www.npmjs.com/package/bee-ladybug)
 [![](https://data.jsdelivr.com/v1/package/npm/bee-ladybug/badge)](https://www.jsdelivr.com/package/npm/bee-ladybug)
 ![license](https://img.shields.io/npm/l/bee-ladybug)
-[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.22)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.22)
+[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.23)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.23)
 [![size](https://img.shields.io/bundlephobia/minzip/bee-ladybug)](https://bundlephobia.com/package/bee-ladybug)
 [![Snyk](https://snyk.io/test/npm/bee-ladybug/badge.svg)](https://security.snyk.io/package/npm/bee-ladybug)
 
@@ -145,7 +145,7 @@ bee.subscribe((packet) => {
 | `P` | With the hunt on, pins the panel to the current element. Ctrl, Meta and Alt leave the key to the browser. |
 | `S` | With the hunt on, scans the page. Same limits as `P`. |
 
-The **PAUSE LOG** button (no key) stops recording new log rows, errors included, until you press **RESUME LOG**. Rows already recorded stay visible and exportable. It does not stop the simulated clock, and the CSS panels keep updating.
+The **PAUSE LOG** button (no key) freezes the log view until you press **RESUME LOG**. Rows that arrive meanwhile are still recorded and exported, and appear on resume. Up to `maxLogs` new rows are kept on top of the ones already there; if more arrive, errors are dropped last. It does not stop the simulated clock, and the CSS panels keep updating.
 
 No `F12`, no tilde: on Italian keyboard layouts the tilde is not a single key.
 

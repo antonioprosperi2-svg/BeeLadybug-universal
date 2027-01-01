@@ -10,7 +10,7 @@ import { UIOverlay } from './UIOverlay.js';
 import { buildAssistantSnapshot, normalizeAssistant } from './AiAssistant.js';
 import { exportReport as writeReport } from './ReportExporter.js';
 
-export const BEE_LADYBUG_VERSION = '0.6.22';
+export const BEE_LADYBUG_VERSION = '0.6.23';
 
 export const CORE_DEFAULTS = Object.freeze({
     toggleKey: 'F2',
@@ -124,6 +124,10 @@ export class BeeLadybugCore {
     }
 
     #logs;
+    /** Rows already stored when the log was paused. They are not trimmed. */
+    #pauseMark = 0;
+    /** Rows that did not fit while paused. */
+    #pauseDropped = 0;
     #history;
     #hud;
     #latest;
@@ -596,13 +600,16 @@ export class BeeLadybugCore {
     }
 
     /**
-     * Stops recording new log rows. Rows already stored stay readable and
-     * exportable. Packets still reach subscribers; the sim clock is untouched.
+     * Freezes the log view. New rows are still recorded and exported: up to
+     * `maxLogs` of them on top of the rows already stored, errors kept longest.
+     * The sim clock is untouched.
      */
     pauseLog() {
         if (this.logPaused) return this;
         this.sendData('log', { source: 'core', level: 'warn', message: 'Log PAUSED' });
         this.logPaused = true;
+        this.#pauseMark = this.#logs.length;
+        this.#pauseDropped = 0;
         this.sendData('sys', { op: 'log-pause', paused: true });
         return this;
     }
@@ -610,8 +617,12 @@ export class BeeLadybugCore {
     resumeLog() {
         if (!this.logPaused) return this;
         this.logPaused = false;
+        this.#trimLogs();
         this.sendData('sys', { op: 'log-pause', paused: false });
-        this.sendData('log', { source: 'core', message: 'Log RESUMED' });
+        const dropped = this.#pauseDropped;
+        this.sendData('log', dropped
+            ? { source: 'core', level: 'warn', message: `Log RESUMED (${dropped} rows did not fit)` }
+            : { source: 'core', message: 'Log RESUMED' });
         return this;
     }
 
@@ -799,8 +810,24 @@ export class BeeLadybugCore {
     }
 
     #pushLog(packet) {
-        if (this.logPaused) return;
         this.#logs.push(packet);
+        if (!this.logPaused) {
+            this.#trimLogs();
+            return;
+        }
+        if (this.#logs.length - this.#pauseMark <= this.maxLogs) return;
+        let drop = this.#pauseMark;
+        for (let i = this.#pauseMark; i < this.#logs.length; i++) {
+            if (this.#logs[i].level !== 'error') {
+                drop = i;
+                break;
+            }
+        }
+        this.#logs.splice(drop, 1);
+        this.#pauseDropped += 1;
+    }
+
+    #trimLogs() {
         if (this.#logs.length > this.maxLogs) {
             this.#logs.splice(0, this.#logs.length - this.maxLogs);
         }
@@ -818,7 +845,10 @@ export class BeeLadybugCore {
 
     #clear(payload) {
         const channel = payload.channel ?? payload.type;
-        if (!channel || channel === 'logs') this.#logs.length = 0;
+        if (!channel || channel === 'logs') {
+            this.#logs.length = 0;
+            this.#pauseMark = 0;
+        }
         if (!channel || channel === 'history') this.#history.clear();
         if (!channel || channel === 'hud') this.#hud.clear();
         this.ui?.onClear(channel);

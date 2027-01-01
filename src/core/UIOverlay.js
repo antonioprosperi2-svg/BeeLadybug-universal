@@ -1198,7 +1198,11 @@ export class UIOverlay {
 
     onPacket(packet) {
         if (!this.#els || !packet) return;
-        if (packet.type === 'sys') return;
+        if (packet.type === 'sys') {
+            // Rows recorded while paused are added to the view on resume.
+            if (packet.payload.op === 'log-pause' && !packet.payload.paused) this.#replayLogs();
+            return;
+        }
         this.#flashAdapterButton(packet);
         if (this.core.logPaused) return;
         if (packet.level || packet.type === 'log' || packet.type === 'warn' || packet.type === 'error') {

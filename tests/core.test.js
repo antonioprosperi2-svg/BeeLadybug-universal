@@ -38,9 +38,9 @@ test('F8 export from the core returns JSON when headless', () => {
     assert.equal(CORE_DEFAULTS.exportKey, 'F8');
     const bee = makeCore();
     assert.equal(bee.exportKey, 'F8');
-    assert.equal(bee.version, '0.6.22');
+    assert.equal(bee.version, '0.6.23');
     const report = bee.exportReport('json');
-    assert.equal(report.version, '0.6.22');
+    assert.equal(report.version, '0.6.23');
     assert.equal(typeof bee.exportReport('html'), 'string');
     bee.destroy();
 });
@@ -421,7 +421,7 @@ test('a UI that throws in onPacket does not break sendData', () => {
     bee.destroy();
 });
 
-test('a paused log keeps old rows, drops new ones and records again after resume', () => {
+test('a paused log still records rows and exports them', () => {
     const bee = makeCore();
     const seen = [];
     bee.subscribe((packet) => seen.push(packet.payload.message));
@@ -432,14 +432,33 @@ test('a paused log keeps old rows, drops new ones and records again after resume
     bee.sendData('error', { source: 'dom', message: 'hidden error' });
     bee.freeze();
     assert.equal(bee.getState().logPaused, true);
-    assert.equal(bee.getLogs().length, count);
+    assert.equal(bee.getLogs().length, count + 3);
     assert.ok(seen.includes('hidden'));
-    assert.ok(bee.exportReport('json').logs.length > 0);
+    assert.ok(JSON.stringify(bee.exportReport('json').logs).includes('hidden error'));
     bee.toggleLogPause();
     bee.sendData('log', { source: 'dom', message: 'after' });
     const messages = bee.getLogs().map((p) => p.payload.message);
     assert.equal(bee.getState().logPaused, false);
     assert.ok(messages.includes('before') && messages.includes('after'));
-    assert.equal(messages.includes('hidden'), false);
+    assert.ok(messages.includes('hidden') && messages.includes('hidden error'));
+    bee.destroy();
+});
+
+test('a long pause keeps the rows being read and drops errors last', () => {
+    const bee = new BeeLadybugCore({ ui: false, mount: false, autoAttach: false, autoStart: false, maxLogs: 5 });
+    bee.sendData('log', { source: 'dom', message: 'read me' });
+    bee.pauseLog();
+    const held = bee.getLogs().map((p) => p.payload.message);
+    bee.sendData('error', { source: 'dom', message: 'boom' });
+    for (let i = 0; i < 20; i++) bee.sendData('log', { source: 'dom', message: `noise ${i}` });
+    const paused = bee.getLogs().map((p) => p.payload.message);
+    assert.deepEqual(paused.slice(0, held.length), held);
+    assert.equal(paused.length, held.length + 5);
+    assert.ok(paused.includes('boom'));
+    assert.ok(paused.includes('noise 19'));
+    bee.resumeLog();
+    const after = bee.getLogs();
+    assert.equal(after.length, 5);
+    assert.match(String(after.at(-1).payload.message), /rows did not fit/);
     bee.destroy();
 });
