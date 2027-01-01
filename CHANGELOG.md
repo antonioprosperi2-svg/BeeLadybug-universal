@@ -14,6 +14,10 @@
   <img src="https://beeenginejs.com/wp-content/uploads/2026/10/beeladybug-logo-animato-ezgif.com-effects.gif" alt="BeeEngine Logo" width="900" />
 </p>
 
+## Unreleased
+
+- CSS inspection skips invisible text errors for links in closed dropdowns and text hidden by a transparent ancestor.
+
 ## 0.6.20
 
 ### Changed – Docs, comments and UI strings translated to English (Italian README kept as README.it.md). No logic changes.

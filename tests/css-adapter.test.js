@@ -803,6 +803,81 @@ test('scan skips #wpadminbar, hidden nodes and admin bar blocks', () => {
     }
 });
 
+test('a transparent ancestor does not make each link an invisible text error', () => {
+    const panel = box('DIV', 'panel', RECT, { opacity: '0' });
+    const list = box('UL', 'options', RECT);
+    list.parentElement = panel;
+    const links = ['de', 'es', 'fr', 'it', 'pt-br', 'nl'].map((code) => {
+        const link = box('A', `language-${code}`, RECT);
+        link.parentElement = list;
+        return link;
+    });
+    const label = box('LABEL', 'missing', RECT, { opacity: '0' });
+    const dom = installCssDom({ nodes: [...links, label], stack: [links[0]], hit: () => links[0] });
+    const bee = makeCore();
+    const css = new CSSAdapter(bee);
+    let detail = [];
+    bee.publishDetail = (items) => {
+        detail = items;
+        return bee;
+    };
+    css.attach();
+    try {
+        bee.setAdapterEnabled('css', true);
+        dom.fire('mousemove', { clientX: 20, clientY: 20 });
+        dom.flush();
+        assert.equal(detail.some((item) => item.text.includes('opacity 0')), false);
+        css.scan();
+        const errors = detail.filter((item) => item.text.includes('opacity 0'));
+        assert.equal(errors.length, 1);
+        assert.match(errors[0].text, /label#missing/);
+        const rows = css.snapshot().items.filter((item) => item.rule === 'invisible text');
+        assert.deepEqual(rows.map((row) => row.selector), ['label#missing']);
+        assert.equal(rows[0].value, 'invisible text (opacity 0)');
+    } finally {
+        dom.restore();
+        bee.destroy();
+    }
+});
+
+test('hidden popup options are ignored but a transparent label in an open menu is reported', () => {
+    const popup = box('DIV', 'options', RECT);
+    const option = box('A', 'option', RECT, { opacity: '0' });
+    option.parentElement = popup;
+    const dom = installCssDom({ nodes: [option] });
+    const bee = makeCore();
+    const css = new CSSAdapter(bee);
+    css.attach();
+    try {
+        const errors = () => css.snapshot().items.filter((item) => item.value.includes('opacity 0')).length;
+        for (const role of ['menu', 'listbox']) {
+            popup.getAttribute = (name) => (name === 'role' ? role : null);
+            assert.equal(errors(), 0, role);
+        }
+        popup.getAttribute = () => null;
+        for (const name of ['dropdown', 'menu', 'language-list', 'switcher']) {
+            popup.className = `widget ${name}`;
+            assert.equal(errors(), 0, name);
+        }
+        popup.className = 'menu-item';
+        assert.equal(errors(), 1);
+        popup.getAttribute = (name) => (name === 'aria-expanded' ? 'false' : null);
+        assert.equal(errors(), 0);
+        popup.getAttribute = () => null;
+        const toggle = box('BUTTON', 'toggle', RECT);
+        let expanded = 'false';
+        toggle.getAttribute = (name) => ({ 'aria-controls': 'more options', 'aria-expanded': expanded })[name];
+        document.querySelectorAll = (selector) => (selector === '[aria-controls][aria-expanded]' ? [toggle] : []);
+        assert.equal(errors(), 0);
+        popup.className = 'dropdown';
+        expanded = 'true';
+        assert.equal(errors(), 1);
+    } finally {
+        dom.restore();
+        bee.destroy();
+    }
+});
+
 test('a modern-syntax color is not invisible text, a transparent color is', () => {
     const nodes = [
         worded('oklch', 'Hi', 'oklch(0.7 0.15 180)'),

@@ -158,6 +158,7 @@ export class CSSAdapter {
         if (!this.#active || typeof document === 'undefined') return this;
         if (this.#sheetsDirty) this.#rebuildSheets();
         const nodes = document.body ? document.body.querySelectorAll('*') : [];
+        const controls = expandedControls();
         resetCookieCover();
         const overflow = [];
         const rows = [];
@@ -168,7 +169,7 @@ export class CSSAdapter {
             if (measured) overflow.push(measured);
             const findings = [];
             pushNegativeMargins(el, findings);
-            pushInvisible(el, findings);
+            pushInvisible(el, findings, controls);
             pushBlockers(el, findings, true);
             pushImage(el, findings);
             pushStacking(el, findings, true);
@@ -233,6 +234,7 @@ export class CSSAdapter {
 
         const built = collectImportantRules();
         const nodes = document.body.querySelectorAll('*');
+        const controls = expandedControls();
         resetCookieCover();
         const overflow = [];
         const rows = [];
@@ -243,7 +245,7 @@ export class CSSAdapter {
             if (measured) overflow.push(measured);
             const findings = [];
             pushNegativeMargins(el, findings);
-            pushInvisible(el, findings);
+            pushInvisible(el, findings, controls);
             pushBlockers(el, findings, true);
             pushImage(el, findings);
             pushStacking(el, findings, true);
@@ -876,10 +878,12 @@ export function formatIssue(group) {
     return `${group.selector} ${group.kind}${count}`;
 }
 
-function pushInvisible(el, findings) {
+function pushInvisible(el, findings, controls) {
     if (!hasOwnText(el) || isQuietHide(el) || insideClippingContainer(el)) return;
+    // A transparent panel hides the whole subtree. Its children do not each have a text defect.
+    if (opacityZero(el.parentElement)) return;
     const style = getComputedStyle(el);
-    if (opacityZero(el)) {
+    if (parseFloat(style.opacity) === 0 && !insideClosedPopup(el, controls)) {
         findings.push(issue('invisible text (opacity 0)', ISSUE_RANK.invisible, 30));
     }
     const color = parseColor(style.color);
@@ -1415,6 +1419,32 @@ function paintBehind(el) {
         node = node.parentElement;
     }
     return null;
+}
+
+// A toggle may be outside the popup. Resolve it once per scan and refresh when the menu changes.
+function expandedControls() {
+    const states = new Map();
+    const toggles = document.querySelectorAll?.('[aria-controls][aria-expanded]') || [];
+    for (const toggle of toggles) {
+        const expanded = readAttr(toggle, 'aria-expanded');
+        for (const id of readAttr(toggle, 'aria-controls').split(/\s+/)) {
+            if (id) states.set(id, expanded);
+        }
+    }
+    return states;
+}
+
+const POPUP_CLASS = /(?:^|\s)(?:dropdown|menu|language-list|switcher)(?:\s|$)/i;
+
+function insideClosedPopup(el, controls = expandedControls()) {
+    let popup = false;
+    for (let node = el.parentElement; node && node.nodeType === 1; node = node.parentElement) {
+        const expanded = readAttr(node, 'aria-expanded') || controls.get(node.id);
+        if (expanded === 'true' || expanded === 'false') return expanded === 'false';
+        const role = readAttr(node, 'role');
+        if (role === 'menu' || role === 'listbox' || POPUP_CLASS.test(node.className)) popup = true;
+    }
+    return popup;
 }
 
 function opacityZero(el) {
