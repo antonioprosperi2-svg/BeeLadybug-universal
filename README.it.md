@@ -9,7 +9,7 @@
 [![download](https://img.shields.io/npm/dm/bee-ladybug)](https://www.npmjs.com/package/bee-ladybug)
 [![](https://data.jsdelivr.com/v1/package/npm/bee-ladybug/badge)](https://www.jsdelivr.com/package/npm/bee-ladybug)
 ![licenza](https://img.shields.io/npm/l/bee-ladybug)
-[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.20)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.20)
+[![Socket Badge](https://badge.socket.dev/npm/package/bee-ladybug/0.6.21)](https://badge.socket.dev/npm/package/bee-ladybug/0.6.21)
 [![size](https://img.shields.io/bundlephobia/minzip/bee-ladybug)](https://bundlephobia.com/package/bee-ladybug)
 [![Snyk](https://snyk.io/test/npm/bee-ladybug/badge.svg)](https://security.snyk.io/package/npm/bee-ladybug)
 
@@ -240,7 +240,7 @@ css.attach();
 
 - regole `!important` che gli corrispondono. Un foglio cross-origin è una nota grigia, una volta sola: `unreadable sheet: <href>`
 - overflow del viewport e margini negativi
-- testo trasparente, `opacity: 0`, o colore uguale allo sfondo
+- testo trasparente, `opacity: 0` sull'elemento stesso (non ereditata da un genitore), o colore uguale allo sfondo
 - chi intercetta il click al centro, inclusi `::before` / `::after` fissi su `html` / `body`
 - un antenato che crea uno stacking context (`transform`, `opacity` sotto 1, `filter`, oppure `position` non static con `z-index`). I figli si raggruppano sulla causa: `div.hero creates stacking context (transform) - z-index of 3 children is trapped`. `will-change: transform` o `opacity` è una riga grigia, con la nota sullo `z-index` sulla stessa riga
 - `<img>` con rapporto del file diverso di oltre il 5% dal riquadro disegnato (`getBoundingClientRect`), solo se `object-fit` calcolato è `fill` (il default)
@@ -474,6 +474,10 @@ Se la pagina ha un `canvas`, parte solo l'adapter Canvas (`autoPump`). DOM e CSS
 Le entità non sono le variabili locali del gioco: il gioco le assegna a `window.__BEE_ENTITIES__` (un array di `{ name, x, y, width, height }`). Uno script nella pagina le invia all'HUD ogni 100 ms. Se la variabile manca, l'HUD scrive `no entities: the game must expose window.__BEE_ENTITIES__`.
 
 Le icone in `extension/icons/` sono segnaposto. Rigenerale con `node scripts/generate-extension-icons.js`, oppure sostituisci `icon16.png`, `icon48.png` e `icon128.png`.
+
+## Novità in 0.6.21
+
+- CSS hunt non segnala più come testo invisibile i link nei menu a tendina chiusi, né il testo dentro un genitore trasparente.
 
 ## Novità in 0.6.20
 
