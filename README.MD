@@ -145,6 +145,8 @@ bee.subscribe((packet) => {
 | `P` | With the hunt on, pins the panel to the current element. Ctrl, Meta and Alt leave the key to the browser. |
 | `S` | With the hunt on, scans the page. Same limits as `P`. |
 
+The **PAUSE LOG** button (no key) stops recording new log rows, errors included, until you press **RESUME LOG**. Rows already recorded stay visible and exportable. It does not stop the simulated clock, and the CSS panels keep updating.
+
 No `F12`, no tilde: on Italian keyboard layouts the tilde is not a single key.
 
 ## Panel
@@ -431,6 +433,7 @@ bee.getHistory('fps');
 bee.getHud();
 bee.show(); bee.hide(); bee.toggle();
 bee.freeze(); bee.unfreeze(); bee.toggleFreeze();
+bee.pauseLog(); bee.resumeLog(); bee.toggleLogPause();
 bee.applySlowMo(); bee.restoreRealtime();
 bee.exportReport('html');
 bee.registerAssistant({ name: 'mock', complete: async ({ snapshot }) => 'ok' });

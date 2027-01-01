@@ -51,6 +51,7 @@ export interface CoreState {
     version: string;
     visible: boolean;
     frozen: boolean;
+    logPaused: boolean;
     timeScale: number;
     simTime: number;
     frameCount: number;
@@ -215,6 +216,7 @@ export class BeeLadybugCore {
     historySize: number;
     visible: boolean;
     frozen: boolean;
+    logPaused: boolean;
     timeScale: number;
     simTime: number;
     frameCount: number;
@@ -235,6 +237,9 @@ export class BeeLadybugCore {
     freeze(): this;
     unfreeze(): this;
     toggleFreeze(): this;
+    pauseLog(): this;
+    resumeLog(): this;
+    toggleLogPause(): this;
     setTimeScale(scale: number): this;
     applySlowMo(): this;
     restoreRealtime(): this;

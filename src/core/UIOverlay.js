@@ -166,6 +166,17 @@ const STYLES = `
   border-radius: 6px;
   padding: 4px 6px;
 }
+.bl-paused {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: #0d1117;
+  background: #ffd36a;
+  border-radius: 6px;
+  padding: 4px 3px;
+}
+.bl-paused[hidden],
+.bl-badge[hidden] { display: none; }
 .bl-mode-wrap {
   margin-left: auto;
   display: inline-flex;
@@ -720,6 +731,7 @@ export class UIOverlay {
         title.textContent = 'BEE LADYBUG';
         const badge = document.createElement('span');
         badge.className = 'bl-badge';
+        badge.setAttribute('data-el', 'badge');
         badge.textContent = 'CORE';
         const modeWrap = document.createElement('span');
         modeWrap.className = 'bl-mode-wrap';
@@ -755,7 +767,12 @@ export class UIOverlay {
         infoTip.textContent = 'Freeze does not stop this overlay. It only stops the simulated clock. Adapters must listen for the sys event (op: freeze).';
         infoBtn.append(infoIcon, infoTip);
         modeWrap.append(mode, wideBtn, pillToggle, infoBtn);
-        head.append(headMark, title, badge, modeWrap);
+        const paused = document.createElement('span');
+        paused.className = 'bl-paused';
+        paused.setAttribute('data-el', 'paused');
+        paused.textContent = 'PAUSED';
+        paused.hidden = true;
+        head.append(headMark, title, badge, paused, modeWrap);
         const scroll = document.createElement('div');
         scroll.className = 'bl-scroll';
         const status = document.createElement('section');
@@ -903,6 +920,11 @@ export class UIOverlay {
         liveBtn.setAttribute('data-act', 'live');
         liveBtn.type = 'button';
         liveBtn.textContent = '1x LIVE';
+        const pauseBtn = document.createElement('button');
+        pauseBtn.className = 'bl-btn';
+        pauseBtn.setAttribute('data-act', 'pause-log');
+        pauseBtn.type = 'button';
+        pauseBtn.textContent = 'PAUSE LOG';
         const exportBtn = document.createElement('button');
         exportBtn.className = 'bl-btn';
         exportBtn.setAttribute('data-act', 'export');
@@ -925,7 +947,7 @@ export class UIOverlay {
         const hint = document.createElement('span');
         hint.className = 'bl-hint';
         hint.textContent = 'F2 overlay · F8 export';
-        foot.append(slowBtn, freezeBtn, liveBtn, exportBtn, hotkeys, askBtn, providers, adapters, hint);
+        foot.append(slowBtn, freezeBtn, liveBtn, pauseBtn, exportBtn, hotkeys, askBtn, providers, adapters, hint);
         panel.append(scan, head, scroll, foot);
         overlay.append(pill, panel);
         this.#root.replaceChildren(style, overlay);
@@ -933,6 +955,8 @@ export class UIOverlay {
         this.#els = {
             root: this.#root.querySelector('.bl-root'),
             mode: this.#root.querySelector('[data-el="mode"]'),
+            paused: this.#root.querySelector('[data-el="paused"]'),
+            badge: this.#root.querySelector('[data-el="badge"]'),
             hostFps: this.#root.querySelector('[data-el="hostFps"]'),
             coreFps: this.#root.querySelector('[data-el="coreFps"]'),
             frame: this.#root.querySelector('[data-el="frame"]'),
@@ -967,6 +991,7 @@ export class UIOverlay {
             if (act === 'slow') this.core.applySlowMo();
             else if (act === 'freeze') this.core.toggleFreeze();
             else if (act === 'live') this.core.restoreRealtime();
+            else if (act === 'pause-log') this.core.toggleLogPause();
             else if (act === 'export') this.core.exportReport('html');
             else if (act === 'ask') this.core.ask();
             else if (act === 'assist') this.core.setActiveAssistant(btn.getAttribute('data-name'));
@@ -1175,6 +1200,7 @@ export class UIOverlay {
         if (!this.#els || !packet) return;
         if (packet.type === 'sys') return;
         this.#flashAdapterButton(packet);
+        if (this.core.logPaused) return;
         if (packet.level || packet.type === 'log' || packet.type === 'warn' || packet.type === 'error') {
             this.#appendLine(packet);
         }
@@ -1284,6 +1310,14 @@ export class UIOverlay {
         freeze.dataset.hot = state.frozen ? 'true' : 'false';
         slow.dataset.hot = !state.frozen && state.timeScale !== 1 ? 'true' : 'false';
         live.dataset.hot = !state.frozen && state.timeScale === 1 ? 'true' : 'false';
+        const pause = this.#root.querySelector('[data-act="pause-log"]');
+        if (pause) {
+            pause.textContent = state.logPaused ? 'RESUME LOG' : 'PAUSE LOG';
+            pause.dataset.hot = state.logPaused ? 'true' : 'false';
+        }
+        // PAUSED takes the CORE badge's place: both do not fit in the narrow header.
+        if (this.#els.paused) this.#els.paused.hidden = !state.logPaused;
+        if (this.#els.badge) this.#els.badge.hidden = state.logPaused;
         const ask = this.#root.querySelector('[data-act="ask"]');
         if (ask) {
             ask.dataset.hot = this.core.hasAssistant ? 'true' : 'false';

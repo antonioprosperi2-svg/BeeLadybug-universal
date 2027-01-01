@@ -14,6 +14,11 @@
   <img src="https://beeenginejs.com/wp-content/uploads/2026/10/beeladybug-logo-animato-ezgif.com-effects.gif" alt="BeeEngine Logo" width="900" />
 </p>
 
+## Unreleased
+
+### Added
+- **PAUSE LOG** button in the panel, plus `pauseLog()`, `resumeLog()` and `toggleLogPause()`. While paused no new log rows are recorded; the rows already there stay visible and exportable (#8).
+
 ## 0.6.21
 
 ### Fixed

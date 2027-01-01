@@ -71,6 +71,7 @@ export class BeeLadybugCore {
 
         this.visible = true;
         this.frozen = false;
+        this.logPaused = false;
         this.timeScale = 1;
 
         /** Independent simulated clock (ms). Does not freeze the overlay RAF. */
@@ -594,6 +595,30 @@ export class BeeLadybugCore {
         return this.frozen ? this.unfreeze() : this.freeze();
     }
 
+    /**
+     * Stops recording new log rows. Rows already stored stay readable and
+     * exportable. Packets still reach subscribers; the sim clock is untouched.
+     */
+    pauseLog() {
+        if (this.logPaused) return this;
+        this.sendData('log', { source: 'core', level: 'warn', message: 'Log PAUSED' });
+        this.logPaused = true;
+        this.sendData('sys', { op: 'log-pause', paused: true });
+        return this;
+    }
+
+    resumeLog() {
+        if (!this.logPaused) return this;
+        this.logPaused = false;
+        this.sendData('sys', { op: 'log-pause', paused: false });
+        this.sendData('log', { source: 'core', message: 'Log RESUMED' });
+        return this;
+    }
+
+    toggleLogPause() {
+        return this.logPaused ? this.resumeLog() : this.pauseLog();
+    }
+
     setTimeScale(scale) {
         const next = Number(scale);
         if (!Number.isFinite(next) || next < 0) return this;
@@ -635,6 +660,7 @@ export class BeeLadybugCore {
             version: this.version,
             visible: this.visible,
             frozen: this.frozen,
+            logPaused: this.logPaused,
             timeScale: this.timeScale,
             simTime: this.simTime,
             frameCount: this.frameCount,
@@ -773,6 +799,7 @@ export class BeeLadybugCore {
     }
 
     #pushLog(packet) {
+        if (this.logPaused) return;
         this.#logs.push(packet);
         if (this.#logs.length > this.maxLogs) {
             this.#logs.splice(0, this.#logs.length - this.maxLogs);
