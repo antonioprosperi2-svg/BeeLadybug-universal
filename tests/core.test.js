@@ -420,3 +420,26 @@ test('a UI that throws in onPacket does not break sendData', () => {
     assert.equal(bee.getLogs().at(-1).payload.message, 'still here');
     bee.destroy();
 });
+
+test('a paused log keeps old rows, drops new ones and records again after resume', () => {
+    const bee = makeCore();
+    const seen = [];
+    bee.subscribe((packet) => seen.push(packet.payload.message));
+    bee.sendData('log', { source: 'dom', message: 'before' });
+    bee.pauseLog();
+    const count = bee.getLogs().length;
+    bee.sendData('log', { source: 'dom', message: 'hidden' });
+    bee.sendData('error', { source: 'dom', message: 'hidden error' });
+    bee.freeze();
+    assert.equal(bee.getState().logPaused, true);
+    assert.equal(bee.getLogs().length, count);
+    assert.ok(seen.includes('hidden'));
+    assert.ok(bee.exportReport('json').logs.length > 0);
+    bee.toggleLogPause();
+    bee.sendData('log', { source: 'dom', message: 'after' });
+    const messages = bee.getLogs().map((p) => p.payload.message);
+    assert.equal(bee.getState().logPaused, false);
+    assert.ok(messages.includes('before') && messages.includes('after'));
+    assert.equal(messages.includes('hidden'), false);
+    bee.destroy();
+});

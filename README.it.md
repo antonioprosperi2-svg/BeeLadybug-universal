@@ -147,6 +147,8 @@ bee.subscribe((packet) => {
 | `P` | Con la hunt accesa, blocca il pannello sull'elemento corrente. Ctrl, Meta e Alt lasciano il tasto al browser. |
 | `S` | Con la hunt accesa, scansiona la pagina. Stessi limiti di `P`. |
 
+Il pulsante **PAUSE LOG** (senza tasto) smette di registrare nuove righe nel log, errori compresi, finché non premi **RESUME LOG**. Le righe già registrate restano visibili ed esportabili. Non ferma il clock fittizio, e i pannelli CSS continuano ad aggiornarsi.
+
 Niente `F12`, niente tilde: sui layout italiani la tilde non è un tasto unico.
 
 ## Pannello
@@ -433,6 +435,7 @@ bee.getHistory('fps');
 bee.getHud();
 bee.show(); bee.hide(); bee.toggle();
 bee.freeze(); bee.unfreeze(); bee.toggleFreeze();
+bee.pauseLog(); bee.resumeLog(); bee.toggleLogPause();
 bee.applySlowMo(); bee.restoreRealtime();
 bee.exportReport('html');
 bee.registerAssistant({ name: 'mock', complete: async ({ snapshot }) => 'ok' });
