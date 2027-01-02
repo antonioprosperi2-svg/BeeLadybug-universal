@@ -38,9 +38,9 @@ test('F8 export from the core returns JSON when headless', () => {
     assert.equal(CORE_DEFAULTS.exportKey, 'F8');
     const bee = makeCore();
     assert.equal(bee.exportKey, 'F8');
-    assert.equal(bee.version, '0.6.23');
+    assert.equal(bee.version, '0.6.24');
     const report = bee.exportReport('json');
-    assert.equal(report.version, '0.6.23');
+    assert.equal(report.version, '0.6.24');
     assert.equal(typeof bee.exportReport('html'), 'string');
     bee.destroy();
 });
