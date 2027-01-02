@@ -855,7 +855,7 @@ test('hidden popup options are ignored but a transparent label in an open menu i
             assert.equal(errors(), 0, role);
         }
         popup.getAttribute = () => null;
-        for (const name of ['dropdown', 'menu', 'language-list', 'switcher']) {
+        for (const name of ['dropdown', 'menu', 'language-list', 'switcher', 'weglot_switcher', 'weglot-switcher']) {
             popup.className = `widget ${name}`;
             assert.equal(errors(), 0, name);
         }

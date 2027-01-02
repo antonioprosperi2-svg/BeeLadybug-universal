@@ -13,6 +13,7 @@
  */
 
 import { isReportNoise } from '../core/ReportExporter.js';
+import { expandedControls, insideClosedPopup } from './popupState.js';
 
 const MAX_SNAPSHOT = 80;
 
@@ -1419,32 +1420,6 @@ function paintBehind(el) {
         node = node.parentElement;
     }
     return null;
-}
-
-// A toggle may be outside the popup. Resolve it once per scan and refresh when the menu changes.
-function expandedControls() {
-    const states = new Map();
-    const toggles = document.querySelectorAll?.('[aria-controls][aria-expanded]') || [];
-    for (const toggle of toggles) {
-        const expanded = readAttr(toggle, 'aria-expanded');
-        for (const id of readAttr(toggle, 'aria-controls').split(/\s+/)) {
-            if (id) states.set(id, expanded);
-        }
-    }
-    return states;
-}
-
-const POPUP_CLASS = /(?:^|\s)(?:dropdown|menu|language-list|switcher)(?:\s|$)/i;
-
-function insideClosedPopup(el, controls = expandedControls()) {
-    let popup = false;
-    for (let node = el.parentElement; node && node.nodeType === 1; node = node.parentElement) {
-        const expanded = readAttr(node, 'aria-expanded') || controls.get(node.id);
-        if (expanded === 'true' || expanded === 'false') return expanded === 'false';
-        const role = readAttr(node, 'role');
-        if (role === 'menu' || role === 'listbox' || POPUP_CLASS.test(node.className)) popup = true;
-    }
-    return popup;
 }
 
 function opacityZero(el) {

@@ -232,6 +232,183 @@ test('the snapshot keeps at most 40 issue rows', () => {
     bee.destroy();
 });
 
+test('a closed language switcher is not reported as clipped', () => {
+    installStyles();
+    const bee = makeCore();
+    const list = makeNode({
+        id: 'language-list',
+        className: 'language-list',
+        scrollWidth: 260,
+        clientWidth: 80,
+        scrollHeight: 180,
+        clientHeight: 32
+    });
+    const switcher = makeNode({
+        className: 'weglot_switcher',
+        scrollWidth: 260,
+        clientWidth: 80,
+        scrollHeight: 180,
+        clientHeight: 32
+    });
+    const rootSwitcher = makeNode({
+        id: 'weglot-switcher-1',
+        scrollWidth: 260,
+        clientWidth: 80,
+        scrollHeight: 180,
+        clientHeight: 32
+    });
+    const clipped = makeNode({ id: 'clipped', scrollWidth: 180, clientWidth: 100 });
+    list.parentElement = switcher;
+    switcher.parentElement = rootSwitcher;
+    const nodes = [rootSwitcher, switcher, list, clipped];
+    const root = makeNode({
+        id: 'stage',
+        querySelectorAll(sel) {
+            return sel === '*' ? nodes : [];
+        }
+    });
+    for (let i = 0; i < nodes.length; i++) if (!nodes[i].parentElement) nodes[i].parentElement = root;
+    const adapter = new WebDOMAdapter(bee, { root, overlay: false, autoTick: false });
+    adapter.attach();
+    try {
+        const clippedRows = adapter.snapshot().items.filter((item) => item.rule === 'clipped');
+        assert.deepEqual(clippedRows.map((item) => item.selector), ['div#clipped']);
+    } finally {
+        adapter.detach();
+        bee.destroy();
+    }
+});
+
+test('an open dropdown still reports genuinely clipped content', () => {
+    installStyles();
+    const bee = makeCore();
+    const popup = makeNode({
+        id: 'options',
+        className: 'dropdown',
+        getAttribute(name) {
+            return name === 'aria-expanded' ? 'true' : null;
+        }
+    });
+    const option = makeNode({ id: 'option', scrollWidth: 180, clientWidth: 100 });
+    option.parentElement = popup;
+    const root = makeNode({
+        id: 'stage',
+        querySelectorAll(sel) {
+            return sel === '*' ? [popup, option] : [];
+        }
+    });
+    const adapter = new WebDOMAdapter(bee, { root, overlay: false, autoTick: false });
+    adapter.attach();
+    try {
+        const clippedRows = adapter.snapshot().items.filter((item) => item.rule === 'clipped');
+        assert.deepEqual(clippedRows.map((item) => item.selector), ['div#option']);
+    } finally {
+        adapter.detach();
+        bee.destroy();
+    }
+});
+
+test('an open popup that controls a nested menu is not treated as closed', () => {
+    installStyles();
+    const bee = makeCore();
+    const popup = makeNode({
+        id: 'menu',
+        className: 'dropdown',
+        getAttribute(name) {
+            if (name === 'aria-controls') return 'submenu';
+            if (name === 'aria-expanded') return 'true';
+            return null;
+        }
+    });
+    const option = makeNode({ id: 'option', scrollWidth: 180, clientWidth: 100 });
+    option.parentElement = popup;
+    const root = makeNode({
+        id: 'stage',
+        querySelectorAll(sel) {
+            return sel === '*' ? [popup, option] : [];
+        }
+    });
+    const adapter = new WebDOMAdapter(bee, { root, overlay: false, autoTick: false });
+    adapter.attach();
+    try {
+        const clippedRows = adapter.snapshot().items.filter((item) => item.rule === 'clipped');
+        assert.deepEqual(clippedRows.map((item) => item.selector), ['div#option']);
+    } finally {
+        adapter.detach();
+        bee.destroy();
+    }
+});
+
+test('a generic id does not mark visible content as a closed popup', () => {
+    installStyles();
+    const bee = makeCore();
+    const menu = makeNode({ id: 'menu' });
+    const clipped = makeNode({ id: 'clipped', scrollWidth: 180, clientWidth: 100 });
+    clipped.parentElement = menu;
+    const root = makeNode({
+        id: 'stage',
+        querySelectorAll(sel) {
+            return sel === '*' ? [menu, clipped] : [];
+        }
+    });
+    menu.parentElement = root;
+    const adapter = new WebDOMAdapter(bee, { root, overlay: false, autoTick: false });
+    adapter.attach();
+    try {
+        const clippedRows = adapter.snapshot().items.filter((item) => item.rule === 'clipped');
+        assert.deepEqual(clippedRows.map((item) => item.selector), ['div#clipped']);
+    } finally {
+        adapter.detach();
+        bee.destroy();
+    }
+});
+
+test('an external toggle controls popup panels inside a custom root', () => {
+    installStyles();
+    const bee = makeCore();
+    let expanded = 'false';
+    const toggle = makeNode({
+        id: 'toggle',
+        tagName: 'BUTTON',
+        getAttribute(name) {
+            if (name === 'aria-controls') return 'panel';
+            if (name === 'aria-expanded') return expanded;
+            return null;
+        }
+    });
+    const panel = makeNode({ id: 'panel' });
+    const clipped = makeNode({ id: 'clipped', scrollWidth: 180, clientWidth: 100 });
+    clipped.parentElement = panel;
+    const root = makeNode({
+        id: 'host',
+        getRootNode() {
+            return this;
+        },
+        querySelectorAll(sel) {
+            if (sel === '*') return [panel, clipped];
+            if (sel === '[aria-controls][aria-expanded]') return [toggle];
+            return [];
+        }
+    });
+    panel.parentElement = root;
+    const adapter = new WebDOMAdapter(bee, { root, overlay: false, autoTick: false });
+    adapter.attach();
+    try {
+        assert.deepEqual(
+            adapter.snapshot().items.filter((item) => item.rule === 'clipped'),
+            []
+        );
+        expanded = 'true';
+        assert.deepEqual(
+            adapter.snapshot().items.filter((item) => item.rule === 'clipped').map((item) => item.selector),
+            ['div#clipped']
+        );
+    } finally {
+        adapter.detach();
+        bee.destroy();
+    }
+});
+
 function collect(bee, type) {
     const seen = [];
     const off = bee.subscribe((packet) => {

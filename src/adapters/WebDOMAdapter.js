@@ -15,6 +15,7 @@
  */
 
 import { isReportNoise } from '../core/ReportExporter.js';
+import { expandedControls, insideClosedPopup } from './popupState.js';
 
 const MAX_PROBLEM_ROWS = 40;
 const OBSERVE_OPTIONS = Object.freeze({
@@ -663,6 +664,7 @@ function sideText(style, kind) {
 
 function problemItems(root, source) {
     const nodes = collectElements(root);
+    const controls = expandedControls(root);
     const items = [];
     const seen = new Set();
     for (let i = 0; i < nodes.length && items.length < MAX_PROBLEM_ROWS; i++) {
@@ -676,7 +678,13 @@ function problemItems(root, source) {
             if (items.length >= MAX_PROBLEM_ROWS) break;
         }
         const clip = clipValue(node);
-        if (clip && !isQuietProblem(node) && !insideClippingContainer(node) && !elementClips(node)) {
+        if (
+            clip
+            && !isQuietProblem(node)
+            && !insideClippingContainer(node)
+            && !elementClips(node)
+            && !insideClosedPopup(node, controls)
+        ) {
             items.push(problemItem(node, 'clipped', clip, source));
             if (items.length >= MAX_PROBLEM_ROWS) break;
         }
