@@ -14,6 +14,11 @@
   <img src="https://beeenginejs.com/wp-content/uploads/2026/10/beeladybug-logo-animato-ezgif.com-effects.gif" alt="BeeEngine Logo" width="900" />
 </p>
 
+## Unreleased
+
+### Fixed
+- Group repeated ANT high-mutation-rate warnings in the HTML report, retaining raw log counts and JSON/CSV exports. (#12)
+
 ## 0.6.23
 
 ### Fixed

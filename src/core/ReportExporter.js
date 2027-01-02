@@ -535,9 +535,27 @@ document.querySelectorAll('table').forEach((table) => {
  */
 function renderLogTable(logs) {
     if (!logs.length) return '<p class="empty">No log lines.</p>';
-    const rows = logs.map((log) => {
+    // Keep the first occurrence and its timestamp; compact only ANT mutation warnings.
+    // The raw logs, summary and other report formats still count every occurrence.
+    /** @type {Map<string, { log: typeof logs[number], count: number }>} */
+    const mutationWarnings = new Map();
+    const entries = [];
+    for (const log of logs) {
+        const groupable = log.type === 'warn' && log.source === 'ant'
+            && logSeverity(log) === 'warn' && log.message.startsWith('High Mutation Rate on ');
+        const existing = groupable ? mutationWarnings.get(log.message) : undefined;
+        if (existing) {
+            existing.count++;
+            continue;
+        }
+        const entry = { log, count: 1 };
+        entries.push(entry);
+        if (groupable) mutationWarnings.set(log.message, entry);
+    }
+    const rows = entries.map(({ log, count }) => {
         const severity = logSeverity(log);
-        return `<tr class="sev-${severity}" data-sev="${severity}"><td class="sev">${escapeHtml(severity)}</td><td>${escapeHtml(log.type)}</td><td>${escapeHtml(log.source)}</td><td>${escapeHtml(log.message)}</td><td>${escapeHtml(formatSim(log.simTime))}</td><td>${escapeHtml(log.frame)}</td></tr>`;
+        const message = count > 1 ? `${log.message} ×${count}` : log.message;
+        return `<tr class="sev-${severity}" data-sev="${severity}"><td class="sev">${escapeHtml(severity)}</td><td>${escapeHtml(log.type)}</td><td>${escapeHtml(log.source)}</td><td>${escapeHtml(message)}</td><td>${escapeHtml(formatSim(log.simTime))}</td><td>${escapeHtml(log.frame)}</td></tr>`;
     }).join('');
     return `<table>
 <thead><tr><th>severity</th><th>type</th><th>source</th><th>message</th><th>sim</th><th>frame</th></tr></thead>

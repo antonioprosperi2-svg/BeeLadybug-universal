@@ -301,3 +301,42 @@ test('the HTML filters severities, groups !important and omits skip links', () =
     assert.match(html, /p\.note/);
     bee.destroy();
 });
+
+test('HTML report groups identical ANT mutation warnings without changing other logs', () => {
+    const bee = makeCore();
+    try {
+        const message = 'High Mutation Rate on .card<&>';
+        bee.sendData('warn', { source: 'ant', message });
+        bee.sendData('warn', { source: 'host', message });
+        bee.sendData('warn', { source: 'ant', message: 'High Mutation Rate on .other' });
+        bee.sendData('warn', { source: 'ant', message });
+        bee.sendData('warn', { source: 'host', message });
+        bee.sendData('warn', { source: 'ant', message });
+        bee.sendData('warn', { source: 'ant', message: 'observe() failed: mutation rate is not watched.' });
+        bee.sendData('warn', { source: 'ant', message: 'observe() failed: mutation rate is not watched.' });
+        bee.sendData('error', { source: 'ant', message });
+        const raw = exportReport(bee, { format: 'json' });
+        const csv = exportReport(bee, { format: 'csv' });
+        const html = exportReport(bee, { format: 'html' });
+
+        const table = html.split('<h2>CORE · LOG</h2>')[1].split('</table>')[0];
+        const grouped = '<td>ant</td><td>High Mutation Rate on .card&lt;&amp;&gt; ×3</td>';
+        const host = '<td>host</td><td>High Mutation Rate on .card&lt;&amp;&gt;</td>';
+        const other = '<td>ant</td><td>High Mutation Rate on .other</td>';
+        assert.equal(table.split(grouped).length - 1, 1);
+        assert.equal(table.split(host).length - 1, 2);
+        assert.equal(table.split(other).length - 1, 1);
+        assert.ok(table.indexOf(grouped) < table.indexOf(host));
+        assert.ok(table.indexOf(host) < table.indexOf(other));
+        assert.equal(table.split('<td>ant</td><td>observe() failed: mutation rate is not watched.</td>').length - 1, 2);
+        assert.match(table, /data-sev="error"><td class="sev">error<\/td><td>error<\/td><td>ant<\/td><td>High Mutation Rate on .card&lt;&amp;&gt;<\/td>/);
+        assert.equal(raw.logs.filter((log) => log.type === 'warn' && log.source === 'ant' && log.message === message).length, 3);
+        assert.equal(raw.summary.warn, 8);
+        assert.equal(raw.summary.error, 1);
+        assert.equal(csv.split(message).length - 1, 6);
+        assert.match(html, /<b>8<\/b>warnings/);
+        assert.deepEqual(exportReport(bee, { format: 'json' }).logs, raw.logs);
+    } finally {
+        bee.destroy();
+    }
+});
