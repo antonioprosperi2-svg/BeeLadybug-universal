@@ -444,21 +444,77 @@ test('a paused log still records rows and exports them', () => {
     bee.destroy();
 });
 
-test('a long pause keeps the rows being read and drops errors last', () => {
+test('a long pause keeps the rows being read and newest packets in order regardless of level', () => {
     const bee = new BeeLadybugCore({ ui: false, mount: false, autoAttach: false, autoStart: false, maxLogs: 5 });
     bee.sendData('log', { source: 'dom', message: 'read me' });
     bee.pauseLog();
-    const held = bee.getLogs().map((p) => p.payload.message);
-    bee.sendData('error', { source: 'dom', message: 'boom' });
-    for (let i = 0; i < 20; i++) bee.sendData('log', { source: 'dom', message: `noise ${i}` });
-    const paused = bee.getLogs().map((p) => p.payload.message);
-    assert.deepEqual(paused.slice(0, held.length), held);
-    assert.equal(paused.length, held.length + 5);
-    assert.ok(paused.includes('boom'));
-    assert.ok(paused.includes('noise 19'));
+    const held = bee.getLogs().slice();
+    const seen = [];
+    bee.subscribe((packet) => seen.push(packet));
+    const arrivals = [
+        ['error', 'old error'],
+        ['log', 'old lead-up'],
+        ['warn', 'old warning'],
+        ['error', 'old second error'],
+        ['log', 'new lead-up'],
+        ['error', 'new error'],
+        ['warn', 'new warning'],
+        ['log', 'new follow-up'],
+        ['log', 'newest']
+    ].map(([type, message]) => bee.sendData(type, { source: 'dom', message }));
+    assert.deepEqual(bee.getLogs(), [...held, ...arrivals.slice(-5)]);
+    assert.deepEqual(seen, arrivals);
+    assert.deepEqual(
+        bee.exportReport('json').logs.map((p) => [p.message, p.level]),
+        bee.getLogs().map((p) => [p.payload.message, p.level])
+    );
     bee.resumeLog();
     const after = bee.getLogs();
     assert.equal(after.length, 5);
-    assert.match(String(after.at(-1).payload.message), /rows did not fit/);
+    assert.deepEqual(after.slice(0, -1), arrivals.slice(-4));
+    assert.equal(after.at(-1).level, 'warn');
+    assert.equal(after.at(-1).payload.message, 'Log RESUMED (4 rows did not fit, 2 of them errors)');
+    bee.destroy();
+});
+
+test('pause overflow reports zero dropped errors and counts them afresh each pause', () => {
+    const bee = new BeeLadybugCore({ ui: false, mount: false, autoAttach: false, autoStart: false, maxLogs: 2 });
+    bee.pauseLog();
+    bee.sendData('log', { message: 'old info' });
+    bee.sendData('warn', { message: 'new warning' });
+    bee.sendData('error', { message: 'new error' });
+    bee.pauseLog();
+    bee.resumeLog();
+    assert.equal(bee.getLogs().at(-1).payload.message, 'Log RESUMED (1 row did not fit, 0 of them errors)');
+
+    bee.pauseLog();
+    bee.sendData('error', { message: 'only error' });
+    bee.sendData('log', { message: 'at capacity' });
+    bee.resumeLog();
+    assert.equal(bee.getLogs().at(-1).payload.message, 'Log RESUMED');
+    const after = bee.getLogs().slice();
+    bee.resumeLog();
+    assert.deepEqual(bee.getLogs(), after);
+
+    bee.pauseLog();
+    bee.sendData('log', { level: 'error', message: 'old error-level log' });
+    bee.sendData('log', { message: 'new lead-up' });
+    bee.sendData('error', { message: 'latest error' });
+    bee.resumeLog();
+    assert.equal(bee.getLogs().at(-1).payload.message, 'Log RESUMED (1 row did not fit, 1 of them errors)');
+    bee.destroy();
+});
+
+test('a one-row pause buffer retains the latest arrival and counts every dropped error', () => {
+    const bee = new BeeLadybugCore({ ui: false, mount: false, autoAttach: false, autoStart: false, maxLogs: 1 });
+    bee.pauseLog();
+    const held = bee.getLogs().slice();
+    bee.sendData('error', { message: 'first' });
+    bee.sendData('error', { message: 'second' });
+    const latest = bee.sendData('warn', { message: 'last' });
+    assert.deepEqual(bee.getLogs(), [...held, latest]);
+    bee.resumeLog();
+    assert.equal(bee.getLogs().length, 1);
+    assert.equal(bee.getLogs()[0].payload.message, 'Log RESUMED (2 rows did not fit, 2 of them errors)');
     bee.destroy();
 });

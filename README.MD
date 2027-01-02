@@ -145,7 +145,7 @@ bee.subscribe((packet) => {
 | `P` | With the hunt on, pins the panel to the current element. Ctrl, Meta and Alt leave the key to the browser. |
 | `S` | With the hunt on, scans the page. Same limits as `P`. |
 
-The **PAUSE LOG** button (no key) freezes the log view until you press **RESUME LOG**. Rows that arrive meanwhile are still recorded and exported, and appear on resume. Up to `maxLogs` new rows are kept on top of the ones already there; if more arrive, errors are dropped last. It does not stop the simulated clock, and the CSS panels keep updating.
+The **PAUSE LOG** button (no key) freezes the log view until you press **RESUME LOG**. Rows that arrive meanwhile are still recorded and exported, and appear on resume. Up to `maxLogs` new rows are kept on top of the ones already there; if more arrive, the oldest new row is dropped regardless of its level. The resume message reports how many rows were dropped during the pause and how many of them were errors. It does not stop the simulated clock, and the CSS panels keep updating.
 
 No `F12`, no tilde: on Italian keyboard layouts the tilde is not a single key.
 

@@ -128,6 +128,8 @@ export class BeeLadybugCore {
     #pauseMark = 0;
     /** Rows that did not fit while paused. */
     #pauseDropped = 0;
+    /** Error rows among those dropped while paused. */
+    #pauseDroppedErrors = 0;
     #history;
     #hud;
     #latest;
@@ -601,7 +603,7 @@ export class BeeLadybugCore {
 
     /**
      * Freezes the log view. New rows are still recorded and exported: up to
-     * `maxLogs` of them on top of the rows already stored, errors kept longest.
+     * `maxLogs` of the newest rows on top of the rows already stored.
      * The sim clock is untouched.
      */
     pauseLog() {
@@ -610,6 +612,7 @@ export class BeeLadybugCore {
         this.logPaused = true;
         this.#pauseMark = this.#logs.length;
         this.#pauseDropped = 0;
+        this.#pauseDroppedErrors = 0;
         this.sendData('sys', { op: 'log-pause', paused: true });
         return this;
     }
@@ -617,11 +620,12 @@ export class BeeLadybugCore {
     resumeLog() {
         if (!this.logPaused) return this;
         this.logPaused = false;
+        const dropped = this.#pauseDropped;
+        const droppedErrors = this.#pauseDroppedErrors;
         this.#trimLogs();
         this.sendData('sys', { op: 'log-pause', paused: false });
-        const dropped = this.#pauseDropped;
         this.sendData('log', dropped
-            ? { source: 'core', level: 'warn', message: `Log RESUMED (${dropped} rows did not fit)` }
+            ? { source: 'core', level: 'warn', message: `Log RESUMED (${dropped} ${dropped === 1 ? 'row' : 'rows'} did not fit, ${droppedErrors} of them errors)` }
             : { source: 'core', message: 'Log RESUMED' });
         return this;
     }
@@ -816,15 +820,9 @@ export class BeeLadybugCore {
             return;
         }
         if (this.#logs.length - this.#pauseMark <= this.maxLogs) return;
-        let drop = this.#pauseMark;
-        for (let i = this.#pauseMark; i < this.#logs.length; i++) {
-            if (this.#logs[i].level !== 'error') {
-                drop = i;
-                break;
-            }
-        }
-        this.#logs.splice(drop, 1);
+        const [dropped] = this.#logs.splice(this.#pauseMark, 1);
         this.#pauseDropped += 1;
+        if (dropped.level === 'error') this.#pauseDroppedErrors += 1;
     }
 
     #trimLogs() {
