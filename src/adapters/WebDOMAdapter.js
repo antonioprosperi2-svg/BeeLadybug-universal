@@ -664,7 +664,7 @@ function sideText(style, kind) {
 
 function problemItems(root, source) {
     const nodes = collectElements(root);
-    const controls = expandedControls();
+    const controls = expandedControls(root);
     const items = [];
     const seen = new Set();
     for (let i = 0; i < nodes.length && items.length < MAX_PROBLEM_ROWS; i++) {

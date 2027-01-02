@@ -308,6 +308,107 @@ test('an open dropdown still reports genuinely clipped content', () => {
     }
 });
 
+test('an open popup that controls a nested menu is not treated as closed', () => {
+    installStyles();
+    const bee = makeCore();
+    const popup = makeNode({
+        id: 'menu',
+        className: 'dropdown',
+        getAttribute(name) {
+            if (name === 'aria-controls') return 'submenu';
+            if (name === 'aria-expanded') return 'true';
+            return null;
+        }
+    });
+    const option = makeNode({ id: 'option', scrollWidth: 180, clientWidth: 100 });
+    option.parentElement = popup;
+    const root = makeNode({
+        id: 'stage',
+        querySelectorAll(sel) {
+            return sel === '*' ? [popup, option] : [];
+        }
+    });
+    const adapter = new WebDOMAdapter(bee, { root, overlay: false, autoTick: false });
+    adapter.attach();
+    try {
+        const clippedRows = adapter.snapshot().items.filter((item) => item.rule === 'clipped');
+        assert.deepEqual(clippedRows.map((item) => item.selector), ['div#option']);
+    } finally {
+        adapter.detach();
+        bee.destroy();
+    }
+});
+
+test('a generic id does not mark visible content as a closed popup', () => {
+    installStyles();
+    const bee = makeCore();
+    const menu = makeNode({ id: 'menu' });
+    const clipped = makeNode({ id: 'clipped', scrollWidth: 180, clientWidth: 100 });
+    clipped.parentElement = menu;
+    const root = makeNode({
+        id: 'stage',
+        querySelectorAll(sel) {
+            return sel === '*' ? [menu, clipped] : [];
+        }
+    });
+    menu.parentElement = root;
+    const adapter = new WebDOMAdapter(bee, { root, overlay: false, autoTick: false });
+    adapter.attach();
+    try {
+        const clippedRows = adapter.snapshot().items.filter((item) => item.rule === 'clipped');
+        assert.deepEqual(clippedRows.map((item) => item.selector), ['div#clipped']);
+    } finally {
+        adapter.detach();
+        bee.destroy();
+    }
+});
+
+test('an external toggle controls popup panels inside a custom root', () => {
+    installStyles();
+    const bee = makeCore();
+    let expanded = 'false';
+    const toggle = makeNode({
+        id: 'toggle',
+        tagName: 'BUTTON',
+        getAttribute(name) {
+            if (name === 'aria-controls') return 'panel';
+            if (name === 'aria-expanded') return expanded;
+            return null;
+        }
+    });
+    const panel = makeNode({ id: 'panel' });
+    const clipped = makeNode({ id: 'clipped', scrollWidth: 180, clientWidth: 100 });
+    clipped.parentElement = panel;
+    const root = makeNode({
+        id: 'host',
+        getRootNode() {
+            return this;
+        },
+        querySelectorAll(sel) {
+            if (sel === '*') return [panel, clipped];
+            if (sel === '[aria-controls][aria-expanded]') return [toggle];
+            return [];
+        }
+    });
+    panel.parentElement = root;
+    const adapter = new WebDOMAdapter(bee, { root, overlay: false, autoTick: false });
+    adapter.attach();
+    try {
+        assert.deepEqual(
+            adapter.snapshot().items.filter((item) => item.rule === 'clipped'),
+            []
+        );
+        expanded = 'true';
+        assert.deepEqual(
+            adapter.snapshot().items.filter((item) => item.rule === 'clipped').map((item) => item.selector),
+            ['div#clipped']
+        );
+    } finally {
+        adapter.detach();
+        bee.destroy();
+    }
+});
+
 function collect(bee, type) {
     const seen = [];
     const off = bee.subscribe((packet) => {
