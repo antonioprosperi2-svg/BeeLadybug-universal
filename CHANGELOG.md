@@ -18,6 +18,7 @@
 
 ### Fixed
 - Group repeated ANT high-mutation-rate warnings in the HTML report, retaining raw log counts and JSON/CSV exports. (#12)
+- Keep the newest paused log rows in order regardless of level, and report how many dropped rows were errors on resume. (#16)
 
 ## 0.6.23
 

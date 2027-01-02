@@ -147,7 +147,7 @@ bee.subscribe((packet) => {
 | `P` | Con la hunt accesa, blocca il pannello sull'elemento corrente. Ctrl, Meta e Alt lasciano il tasto al browser. |
 | `S` | Con la hunt accesa, scansiona la pagina. Stessi limiti di `P`. |
 
-Il pulsante **PAUSE LOG** (senza tasto) blocca la vista del log finché non premi **RESUME LOG**. Le righe che arrivano nel frattempo vengono comunque registrate ed esportate, e compaiono alla ripresa. Oltre alle righe già presenti ne vengono tenute fino a `maxLogs` nuove; se ne arrivano di più, gli errori sono gli ultimi a essere scartati. Non ferma il clock fittizio, e i pannelli CSS continuano ad aggiornarsi.
+Il pulsante **PAUSE LOG** (senza tasto) blocca la vista del log finché non premi **RESUME LOG**. Le righe che arrivano nel frattempo vengono comunque registrate ed esportate, e compaiono alla ripresa. Oltre alle righe già presenti ne vengono tenute fino a `maxLogs` nuove; se ne arrivano di più, viene scartata la riga nuova più vecchia, qualunque sia il suo livello. Il messaggio di ripresa indica quante righe sono state scartate durante la pausa e quante di queste erano errori. Non ferma il clock fittizio, e i pannelli CSS continuano ad aggiornarsi.
 
 Niente `F12`, niente tilde: sui layout italiani la tilde non è un tasto unico.
 
